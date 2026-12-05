@@ -5,9 +5,9 @@ import api from '../../services/api';
 const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 const STATUS_STYLE = {
-  pending: { label: 'Pendiente', className: 'bg-structural text-text-secondary border border-border', dot: 'bg-text-secondary' },
+  pending: { label: 'Pendiente', className: 'bg-warning/10 text-warning border border-warning/30', dot: 'bg-warning' },
   overdue: { label: 'Vencido', className: 'bg-error/10 text-error border border-error/30', dot: 'bg-error' },
-  paid: { label: 'Pagado', className: 'bg-accent/10 text-accent border border-accent/30', dot: 'bg-accent' },
+  paid: { label: 'Pagado', className: 'bg-success/10 text-success border border-success/30', dot: 'bg-success' },
 };
 
 export default function ClientDebts() {
@@ -69,7 +69,7 @@ export default function ClientDebts() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Pendiente</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Pendiente</span>
             <Clock size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(totalPending)}</div>
@@ -78,7 +78,7 @@ export default function ClientDebts() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-error transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Vencido</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Vencido</span>
             <AlertTriangle size={20} className="text-error" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-error">{fmt(totalOverdue)}</div>
@@ -87,16 +87,16 @@ export default function ClientDebts() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Cobrado</span>
-            <CheckCircle size={20} className="text-accent" />
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Cobrado</span>
+            <CheckCircle size={20} className="text-success" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-accent">{fmt(totalPaid)}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-success">{fmt(totalPaid)}</div>
           <div className="text-sm text-text-secondary mt-1">{debts.filter((d) => d.status === 'paid').length} deudas saldadas</div>
         </div>
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Total Deudas</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Total Deudas</span>
             <DollarSign size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{debts.length}</div>
@@ -131,7 +131,7 @@ export default function ClientDebts() {
         </div>
       ) : (
         <div className="bg-surface rounded-xl border border-border overflow-hidden">
-          <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">
+          <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">
             <div className="col-span-3">Cliente</div>
             <div className="col-span-2">Vencimiento</div>
             <div className="col-span-3">Progreso de Pago</div>
@@ -188,7 +188,7 @@ export default function ClientDebts() {
                           <div className="w-full bg-border rounded-full h-2 overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all duration-500 ${
-                                d.status === 'paid' ? 'bg-accent' : pct >= 50 ? 'bg-accent' : pct > 0 ? 'bg-text-secondary' : 'bg-error'
+                                d.status === 'paid' ? 'bg-success' : pct > 0 ? 'bg-warning' : 'bg-error'
                               }`}
                               style={{ width: `${d.status === 'paid' ? 100 : Math.max(pct, 2)}%` }}
                             />
@@ -197,7 +197,7 @@ export default function ClientDebts() {
                       </div>
                     </div>
                     <div className="col-span-2 text-right">
-                      <div className={`font-mono text-sm font-bold ${d.status === 'paid' ? 'text-accent' : 'text-error'}`}>
+                      <div className={`font-mono text-sm font-bold ${d.status === 'paid' ? 'text-success' : 'text-error'}`}>
                         {fmt(remaining)}
                       </div>
                       <div className="text-[11px] text-text-secondary">de {fmt(original)}</div>
@@ -299,10 +299,10 @@ function PayModal({ debt, onClose, onPaid }) {
           <div>
             <div className="flex justify-between items-center mb-1">
               <span className="text-[11px] tracking-widest uppercase font-bold text-text-secondary">Progreso Actual</span>
-              <span className="font-mono text-sm text-accent">{paidPct}%</span>
+              <span className="font-mono text-sm text-success">{paidPct}%</span>
             </div>
             <div className="w-full bg-border rounded-full h-3 overflow-hidden">
-              <div className="bg-accent h-full rounded-full transition-all" style={{ width: `${paidPct}%` }} />
+              <div className="bg-success h-full rounded-full transition-all" style={{ width: `${paidPct}%` }} />
             </div>
           </div>
 
@@ -335,16 +335,16 @@ function PayModal({ debt, onClose, onPaid }) {
               <div className="text-[11px] tracking-widest uppercase font-bold text-text-secondary mb-2">Vista Previa</div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-text-secondary">Saldo después del pago:</span>
-                <span className={`font-mono text-lg font-bold ${newBalance <= 0 ? 'text-accent' : 'text-white'}`}>
+                <span className={`font-mono text-lg font-bold ${newBalance <= 0 ? 'text-success' : 'text-white'}`}>
                   {fmt(Math.max(newBalance, 0))}
                 </span>
               </div>
               <div className="flex justify-between items-center mt-1">
                 <span className="text-sm text-text-secondary">Progreso:</span>
-                <span className="font-mono text-sm text-accent">{newPct}%</span>
+                <span className="font-mono text-sm text-success">{newPct}%</span>
               </div>
               <div className="w-full bg-border rounded-full h-2 mt-2 overflow-hidden">
-                <div className={`h-full rounded-full transition-all ${newBalance <= 0 ? 'bg-accent' : newPct >= 50 ? 'bg-accent' : 'bg-text-secondary'}`} style={{ width: `${newPct}%` }} />
+                <div className={`h-full rounded-full transition-all ${newBalance <= 0 ? 'bg-success' : newPct > 0 ? 'bg-warning' : 'bg-text-secondary'}`} style={{ width: `${newPct}%` }} />
               </div>
             </div>
           )}
@@ -354,7 +354,7 @@ function PayModal({ debt, onClose, onPaid }) {
           )}
 
           {success && (
-            <div className="text-sm text-accent bg-accent/10 border border-accent/30 rounded-lg px-4 py-3">{success}</div>
+            <div className="text-sm text-success bg-success/10 border border-success/30 rounded-lg px-4 py-3">{success}</div>
           )}
 
           <div className="flex justify-end gap-3 pt-4 border-t border-border">

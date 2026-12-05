@@ -51,7 +51,7 @@ export default function ClientsReport() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Total Clientes</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Total Clientes</span>
             <Users size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{clients.length}</div>
@@ -60,7 +60,7 @@ export default function ClientsReport() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-error transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Con Deuda</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Con Deuda</span>
             <AlertTriangle size={20} className="text-error group-hover:text-error transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-error">{clientsWithDebt}</div>
@@ -69,7 +69,7 @@ export default function ClientsReport() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Deuda Total</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Deuda Total</span>
             <CreditCard size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(totalDebt)}</div>
@@ -83,7 +83,7 @@ export default function ClientsReport() {
         </div>
       ) : (
         <div className="bg-surface rounded-xl border border-border overflow-hidden">
-          <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">
+          <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">
             <div className="col-span-3">Cliente</div>
             <div className="col-span-2">Teléfono</div>
             <div className="col-span-2">Email</div>
@@ -116,11 +116,11 @@ export default function ClientsReport() {
                   <div className="col-span-1 text-right font-mono text-sm text-error font-bold">{fmt(debtTotal)}</div>
                   <div className="col-span-2 text-center">
                     {debtTotal === 0 ? (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-accent/10 text-accent border border-accent/30">Al Corriente</span>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-success/10 text-success border border-success/30">Al Corriente</span>
                     ) : hasOverdue ? (
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-error/10 text-error border border-error/30">Vencido</span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-structural text-text-secondary border border-border">Pendiente</span>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-warning/10 text-warning border border-warning/30">Pendiente</span>
                     )}
                   </div>
                 </div>

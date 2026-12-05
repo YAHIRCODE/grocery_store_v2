@@ -85,10 +85,10 @@ export default function Employees() {
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 bg-surface z-10">
               <tr>
-                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">Empleado</th>
-                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">Rol</th>
-                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">Estado</th>
-                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border text-right">Acciones</th>
+                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">Empleado</th>
+                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">Rol</th>
+                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">Estado</th>
+                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border text-right">Acciones</th>
               </tr>
             </thead>
             <tbody className="font-mono text-[13px]">
@@ -111,7 +111,7 @@ export default function Employees() {
                     <td className="py-3 px-3 text-text-secondary">{roleName}</td>
                     <td className="py-3 px-3">
                       {isActive ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase tracking-widest font-bold bg-accent/10 text-accent border border-accent/30">Activo</span>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase tracking-widest font-bold bg-success/10 text-success border border-success/30">Activo</span>
                       ) : (
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase tracking-widest font-bold bg-error/10 text-error border border-error/30">Inactivo</span>
                       )}

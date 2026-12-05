@@ -92,7 +92,7 @@ export default function CashOut() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Monto Inicial</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Monto Inicial</span>
             <Banknote size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(openingCash)}</div>
@@ -101,7 +101,7 @@ export default function CashOut() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Ventas en Efectivo</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Ventas en Efectivo</span>
             <DollarSign size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(cashSales)}</div>
@@ -110,7 +110,7 @@ export default function CashOut() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Ventas en Tarjeta</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Ventas en Tarjeta</span>
             <CreditCard size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(cardSales)}</div>
@@ -124,7 +124,7 @@ export default function CashOut() {
           <p className="text-sm text-text-secondary mt-1">Ingrese los montos contados físicamente en caja para validar el corte.</p>
         </div>
         <div className="p-6">
-          <div className="grid grid-cols-4 gap-4 border-b border-border pb-3 mb-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">
+          <div className="grid grid-cols-4 gap-4 border-b border-border pb-3 mb-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">
             <div>Concepto</div>
             <div className="text-right">Esperado (Sistema)</div>
             <div className="text-right">Contado (Físico)</div>

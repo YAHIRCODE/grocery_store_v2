@@ -427,7 +427,7 @@ export default function SalesHistory() {
                               </div>
                             )}
                             {message && message.type !== 'faltante' && (
-                              <div className={`text-xs mt-1 ${message.type === 'success' ? 'text-accent' : 'text-error'}`}>
+                              <div className={`text-xs mt-1 ${message.type === 'success' ? 'text-success' : 'text-error'}`}>
                                 {message.text}
                               </div>
                             )}

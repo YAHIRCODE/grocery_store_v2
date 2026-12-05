@@ -3,9 +3,9 @@ import { CheckCircle, Check, AlertTriangle, Upload, X, Plus, Trash2, Search } fr
 import api from '../services/api';
 
 const STATUS_CONFIG = {
-  pending: { label: 'Pendiente', className: 'bg-accent/10 border border-accent/30 text-accent' },
+  pending: { label: 'Pendiente', className: 'bg-warning/10 text-warning border border-warning/30' },
   confirmed: { label: 'Confirmado', className: 'bg-accent/10 border border-accent/30 text-accent' },
-  paid: { label: 'Pagado', className: 'bg-text-secondary/10 border border-text-secondary/30 text-text-secondary' },
+  paid: { label: 'Pagado', className: 'bg-success/10 text-success border border-success/30' },
 };
 
 const TABS = [

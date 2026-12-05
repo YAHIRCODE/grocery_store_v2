@@ -172,9 +172,9 @@ export default function ReportsOverview() {
           </div>
 
           <div className="bg-surface rounded-xl border border-border p-4 flex-1 shadow-[0_4px_20px_rgba(0,0,0,0.3)] flex flex-col relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-error/5 rounded-bl-full pointer-events-none" />
+            <div className="absolute top-0 right-0 w-32 h-32 bg-warning/5 rounded-bl-full pointer-events-none" />
             <h4 className="text-[20px] leading-[28px] font-semibold text-white mb-3 flex items-center gap-2 border-b border-border pb-2">
-              <AlertTriangle size={20} className="text-error" /> Stock Bajo
+              <AlertTriangle size={20} className="text-warning" /> Stock Bajo
             </h4>
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center">

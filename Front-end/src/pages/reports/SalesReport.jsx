@@ -91,7 +91,7 @@ export default function SalesReport() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Tickets (Página)</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Tickets (Página)</span>
             <ShoppingCart size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{tickets.length}</div>
@@ -100,7 +100,7 @@ export default function SalesReport() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Ingreso Página</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Ingreso Página</span>
             <DollarSign size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(totalRevenue)}</div>
@@ -109,7 +109,7 @@ export default function SalesReport() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Unidades</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Unidades</span>
             <Package size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{totalItems.toLocaleString()}</div>
@@ -124,7 +124,7 @@ export default function SalesReport() {
       ) : (
         <>
           <div className="bg-surface rounded-xl border border-border overflow-hidden">
-            <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">
+            <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">
               <div className="col-span-2">Fecha</div>
               <div className="col-span-1">Ticket</div>
               <div className="col-span-2">Cliente</div>

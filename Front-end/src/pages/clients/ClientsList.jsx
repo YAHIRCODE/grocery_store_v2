@@ -7,9 +7,9 @@ import {
 import api from '../../services/api';
 
 const STATUS = {
-  good: { label: 'Al Corriente', className: 'bg-accent/10 text-accent border border-accent/30' },
+  good: { label: 'Al Corriente', className: 'bg-success/10 text-success border border-success/30' },
   overdue: { label: 'Vencido', className: 'bg-error/10 text-error border border-error/30' },
-  review: { label: 'Revisión Pendiente', className: 'bg-border text-text-secondary border border-text-secondary/30' },
+  review: { label: 'Revisión Pendiente', className: 'bg-warning/10 text-warning border border-warning/30' },
 };
 
 const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;

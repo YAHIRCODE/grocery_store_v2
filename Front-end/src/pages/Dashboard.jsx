@@ -106,7 +106,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="bg-surface border border-border rounded-lg p-4 flex flex-col justify-between hover:border-error transition-colors duration-300">
+        <div className="bg-surface border border-border rounded-lg p-4 flex flex-col justify-between hover:border-warning transition-colors duration-300">
           <div className="flex justify-between items-start mb-3">
             <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Stock Bajo</span>
             <AlertTriangle size={16} className="text-text-secondary" />
@@ -115,7 +115,7 @@ export default function Dashboard() {
             <div className="font-mono text-[28px] font-bold text-white leading-tight mb-1">{lowStock}</div>
             {lowStock > 0 && (
               <div className="flex items-center gap-1 text-xs">
-                <span className="text-error bg-error/20 border border-error px-1 rounded flex items-center font-mono">
+                <span className="text-warning bg-warning/10 border border-warning/30 px-1 rounded flex items-center font-mono">
                   <AlertCircle size={12} className="mr-0.5" />Acción Requerida
                 </span>
               </div>
@@ -207,10 +207,10 @@ export default function Dashboard() {
               </div>
               <div className="flex justify-between items-center text-sm border-t border-border/50 pt-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-sm bg-accent/50" />
+                  <div className="w-3 h-3 rounded-sm bg-success/50" />
                   <span className="text-white font-semibold">Ganancia Bruta</span>
                 </div>
-                <span className="font-mono text-accent">{fmt(grossProfit)}</span>
+                <span className="font-mono text-success">{fmt(grossProfit)}</span>
               </div>
               <div className="flex justify-between items-center text-sm">
                 <div className="flex items-center gap-2">
@@ -221,10 +221,10 @@ export default function Dashboard() {
               </div>
               <div className="flex justify-between items-center text-sm border-t border-border/50 pt-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-sm bg-accent" />
+                  <div className="w-3 h-3 rounded-sm bg-success" />
                   <span className="text-white font-semibold">Ganancia Neta</span>
                 </div>
-                <span className="font-mono text-accent">{fmt(totalGananciaSemana)}</span>
+                <span className="font-mono text-success">{fmt(totalGananciaSemana)}</span>
               </div>
             </div>
           </div>
@@ -254,7 +254,7 @@ export default function Dashboard() {
                   <td className="p-3 text-text-secondary">{tx.items_count} artículos</td>
                   <td className="p-3 text-white text-right font-bold">{fmt(tx.total)}</td>
                   <td className="p-3">
-                    <span className="text-accent bg-accent/10 border border-accent px-2 py-0.5 rounded text-xs">Completado</span>
+                    <span className="text-success bg-success/10 border border-success/30 px-2 py-0.5 rounded text-xs">Completado</span>
                   </td>
                 </tr>
               ))}

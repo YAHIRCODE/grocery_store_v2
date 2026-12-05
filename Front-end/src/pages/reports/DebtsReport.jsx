@@ -5,7 +5,7 @@ import api from '../../services/api';
 const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 const STATUS_STYLE = {
-  pending: { label: 'Pendiente', className: 'bg-structural text-text-secondary border border-border' },
+  pending: { label: 'Pendiente', className: 'bg-warning/10 text-warning border border-warning/30' },
   overdue: { label: 'Vencido', className: 'bg-error/10 text-error border border-error/30' },
 };
 
@@ -61,7 +61,7 @@ export default function DebtsReport() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Total Deudas</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Total Deudas</span>
             <DollarSign size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(totalAll)}</div>
@@ -70,7 +70,7 @@ export default function DebtsReport() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Pendientes</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Pendientes</span>
             <Clock size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(totalPending)}</div>
@@ -79,7 +79,7 @@ export default function DebtsReport() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-error transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Vencidas</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Vencidas</span>
             <AlertTriangle size={20} className="text-error group-hover:text-error transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-error">{fmt(totalOverdue)}</div>
@@ -93,7 +93,7 @@ export default function DebtsReport() {
         </div>
       ) : (
         <div className="bg-surface rounded-xl border border-border overflow-hidden">
-          <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">
+          <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">
             <div className="col-span-3">Cliente</div>
             <div className="col-span-2">Venta</div>
             <div className="col-span-2">Inicio</div>

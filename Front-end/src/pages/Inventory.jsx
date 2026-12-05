@@ -13,9 +13,9 @@ const getStockStatus = (product) => {
 };
 
 const STOCK_STYLE = {
-  ok: { dot: 'bg-accent', badge: 'bg-bg border border-border text-white' },
-  low: { dot: 'bg-accent', badge: 'bg-accent/10 border border-accent text-accent' },
-  out: { dot: 'bg-error', badge: 'bg-error/10 border border-error text-error' },
+  ok: { dot: 'bg-success', badge: 'bg-bg border border-border text-white' },
+  low: { dot: 'bg-warning', badge: 'bg-warning/10 border border-warning/40 text-warning' },
+  out: { dot: 'bg-error', badge: 'bg-error/10 border border-error/40 text-error' },
 };
 
 export default function Inventory() {

@@ -115,10 +115,10 @@ export default function Roles() {
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 bg-surface z-10">
               <tr>
-                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">ID</th>
-                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">Nombre</th>
-                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">Descripción</th>
-                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border text-center">Acciones</th>
+                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">ID</th>
+                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">Nombre</th>
+                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">Descripción</th>
+                <th className="py-3 px-3 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border text-center">Acciones</th>
               </tr>
             </thead>
             <tbody>

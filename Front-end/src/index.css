@@ -19,6 +19,18 @@
   --color-secondary-fixed: #cee5ff;
   --color-surface-container: #1b2026;
   --color-error: #ffb4ab;
+
+  /*
+   * Colores semánticos (ver design-system/grocery-store-pos/ADAPTACION.md):
+   *   accent  = acciones y navegación (botones primarios, menú activo, foco)
+   *   success = todo bien (pagado, activo, stock OK, ganancia)
+   *   warning = requiere atención (pendiente, stock bajo)
+   *   error   = problema (vencido, sin stock, cancelada, errores)
+   *   label   = etiquetas de KPIs y encabezados (antes text-structural, 2.6:1)
+   */
+  --color-success: #4ADE80;
+  --color-warning: #FBBF24;
+  --color-label: #8FA8C2;
 }
 
 /*
@@ -46,8 +58,12 @@
   --color-on-surface: #1A1D23;
   --color-text-secondary: #6B7280;
   --color-structural: #EEF0F3;
-  --color-accent: #0D9488;
+  /* #0D9488 daba 3.7:1 sobre blanco; #0F766E da 5.5:1 */
+  --color-accent: #0F766E;
   --color-error: #DC2626;
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-label: #4A6582;
 
   --color-white: #1A1D23;
 }

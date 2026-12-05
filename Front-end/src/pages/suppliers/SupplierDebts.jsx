@@ -5,9 +5,9 @@ import api from '../../services/api';
 const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 const STATUS_STYLE = {
-  pending: { label: 'Pendiente', className: 'bg-accent/10 text-accent border border-accent/30' },
+  pending: { label: 'Pendiente', className: 'bg-warning/10 text-warning border border-warning/30' },
   overdue: { label: 'Vencido', className: 'bg-error/10 text-error border border-error/30' },
-  paid: { label: 'Pagado', className: 'bg-text-secondary/10 text-text-secondary border border-text-secondary/30' },
+  paid: { label: 'Pagado', className: 'bg-success/10 text-success border border-success/30' },
 };
 
 export default function SupplierDebts() {
