@@ -43,6 +43,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Modo demostración
+    |--------------------------------------------------------------------------
+    |
+    | Cuando está activo, la base se siembra con datos ficticios y se habilita
+    | el reinicio diario de la demo pública. Nunca debe activarse en una
+    | instalación con datos reales.
+    |
+    */
+
+    'demo' => (bool) env('DEMO_MODE', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |

@@ -133,7 +133,8 @@ Route::middleware(['auth:sanctum', 'role:Administrador,Almacenista,Cajero'])->gr
     Route::post('supplier-notes', [SupplierNoteController::class, 'store']);
     Route::put('supplier-notes/{id}', [SupplierNoteController::class, 'update']);
     Route::delete('supplier-notes/{id}', [SupplierNoteController::class, 'destroy']);
-    Route::post('supplier-notes/{id}/scan', [SupplierNoteController::class, 'scan']);
+    Route::post('supplier-notes/{id}/scan', [SupplierNoteController::class, 'scan'])->middleware('throttle:6,1');
+    Route::post('supplier-notes/{id}/scan-ejemplo', [SupplierNoteController::class, 'scanEjemplo']);
     Route::put('supplier-notes/{id}/confirm', [SupplierNoteController::class, 'confirm']);
     Route::put('supplier-notes/{id}/pay', [SupplierNoteController::class, 'pay']);
 });

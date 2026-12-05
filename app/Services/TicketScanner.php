@@ -93,6 +93,27 @@ TXT;
         return ['ok' => true, 'ticket' => $ticket];
     }
 
+    /**
+     * Igual que scan(), pero partiendo de un texto ya leído (por ejemplo, una
+     * transcripción guardada de GLM-OCR). No llama a ningún servicio externo.
+     */
+    public function scanTexto(SupplierNote $note, string $texto, string $origen): array
+    {
+        $raw = TicketTextParser::parse($texto);
+        if ($raw === null) {
+            return ['ok' => false, 'motivo' => null];
+        }
+
+        $ticket = $this->normalizar($raw);
+        $ticket['verificacion'] = $this->verificar($ticket);
+        $ticket['lecturas'] = 1;
+        $ticket['lineas'] = $this->vincular($note, $ticket['lineas']);
+        $ticket['leido_con'] = $origen;
+        $ticket['texto_ocr'] = null;
+
+        return ['ok' => true, 'ticket' => $ticket];
+    }
+
     // ── 1. Transcripción ────────────────────────────────────────────────
 
     private function pistaDeRelectura(array $raw, array $problemas): string

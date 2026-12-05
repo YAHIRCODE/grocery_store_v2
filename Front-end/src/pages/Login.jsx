@@ -4,6 +4,14 @@ import { Store, User, Lock, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { homeFor } from '../utils/roles';
 
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+const DEMO_PASSWORD = 'demo1234';
+const DEMO_ACCOUNTS = [
+  { label: 'Administrador', email: 'admin.demo@abarroteskaty.test' },
+  { label: 'Cajero', email: 'cajero.demo@abarroteskaty.test' },
+  { label: 'Almacenista', email: 'almacen.demo@abarroteskaty.test' },
+];
+
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -12,18 +20,26 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(e, credentials) {
+    if (e) e.preventDefault();
+    const submitEmail = credentials?.email ?? email;
+    const submitPassword = credentials?.password ?? password;
     setError('');
     setLoading(true);
     try {
-      const loggedUser = await login(email, password);
+      const loggedUser = await login(submitEmail, submitPassword);
       navigate(homeFor(loggedUser));
     } catch {
       setError('Correo o contraseña incorrectos');
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleDemoLogin(account) {
+    setEmail(account.email);
+    setPassword(DEMO_PASSWORD);
+    handleSubmit(null, { email: account.email, password: DEMO_PASSWORD });
   }
 
   return (
@@ -114,6 +130,29 @@ export default function Login() {
               </button>
             </div>
           </form>
+
+          {/* Demo accounts */}
+          {DEMO_MODE && (
+            <div className="border border-border rounded-lg bg-bg p-4 flex flex-col gap-3">
+              <div>
+                <h3 className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Cuentas de demostración</h3>
+                <p className="text-sm text-text-secondary mt-1">Elige un rol para entrar. Los datos se reinician cada noche.</p>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <button
+                    key={account.email}
+                    type="button"
+                    onClick={() => handleDemoLogin(account)}
+                    disabled={loading}
+                    className="py-2 px-2 border border-border rounded text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-primary hover:border-accent hover:text-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors disabled:opacity-50"
+                  >
+                    {account.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Footer */}
           <div className="mt-4 text-center border-t border-border pt-4">

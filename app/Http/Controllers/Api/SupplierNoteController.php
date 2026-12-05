@@ -342,6 +342,38 @@ public function scan(Request $request, $id, TicketScanner $scanner)
     ], 200);
 }
 
+/**
+ * Lee el ticket de ejemplo guardado en resources/demo (sin llamar al OCR).
+ * Solo existe en la demo pública.
+ */
+public function scanEjemplo($id, TicketScanner $scanner)
+{
+    abort_unless(config('app.demo'), 404);
+
+    $note = SupplierNote::with('details')->findOrFail($id);
+
+    $texto = file_get_contents(resource_path('demo/ticket_ejemplo.txt'));
+
+    try {
+        $result = $scanner->scanTexto($note, $texto, 'Ticket de ejemplo (lectura guardada de GLM-OCR)');
+    } catch (\Throwable $e) {
+        Log::error('Error al procesar ticket de ejemplo', ['note_id' => $note->id, 'error' => $e->getMessage()]);
+
+        return response()->json(['message' => 'No se pudo procesar el ticket de ejemplo, intenta de nuevo.'], 500);
+    }
+
+    if (!$result['ok']) {
+        return response()->json([
+            'message' => 'No se pudo leer el ticket. Intenta con una foto más clara y de frente.',
+        ], 422);
+    }
+
+    return response()->json([
+        'message' => 'Ticket leído',
+        'ticket' => $result['ticket'],
+    ], 200);
+}
+
 
 
     public function historial()

@@ -5,6 +5,8 @@ import { formatMoney as fmt, formatDate } from '../utils/format';
 import { prepareTicketImage } from '../utils/ticketImage';
 import TicketReview from '../components/supplier-notes/TicketReview';
 
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+
 const STATUS_CONFIG = {
   pending: { label: 'Pendiente', className: 'bg-warning/10 text-warning border border-warning/30' },
   confirmed: { label: 'Confirmado', className: 'bg-accent/10 border border-accent/30 text-accent' },
@@ -125,6 +127,27 @@ export default function SupplierNotes() {
       const res = await api.post(`/supplier-notes/${selectedNote.id}/scan`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
+      setScanResult(res.data.ticket || null);
+    } catch (err) {
+      setScanError(err.response?.data?.message || 'Error al procesar el ticket');
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const handleDemoScan = async () => {
+    if (!selectedNote) return;
+
+    setScanning(true);
+    setScanError('');
+    setScanResult(null);
+
+    try {
+      if (!catalog.length) {
+        const pr = await api.get('/products');
+        setCatalog(Array.isArray(pr.data) ? pr.data : (pr.data?.data || []));
+      }
+      const res = await api.post(`/supplier-notes/${selectedNote.id}/scan-ejemplo`);
       setScanResult(res.data.ticket || null);
     } catch (err) {
       setScanError(err.response?.data?.message || 'Error al procesar el ticket');
@@ -395,6 +418,22 @@ export default function SupplierNotes() {
                         <label htmlFor="ticket-upload" className="text-xs text-accent hover:underline cursor-pointer">
                           Subir otra foto
                         </label>
+                      </div>
+                    )}
+
+                    {DEMO_MODE && !scanResult && (
+                      <div className="mt-3 flex flex-col gap-2">
+                        <button
+                          type="button"
+                          onClick={handleDemoScan}
+                          disabled={scanning}
+                          className="w-full py-2 px-3 border border-border rounded text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary hover:border-accent hover:text-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors disabled:opacity-50"
+                        >
+                          Probar con ticket de ejemplo
+                        </button>
+                        <p className="text-[11px] leading-[15px] text-text-secondary">
+                          Lectura real de un ticket de Coca-Cola guardada para la demo (sin datos personales). En la demo, las fotos propias se leen con Groq: máximo unas pocas por minuto.
+                        </p>
                       </div>
                     )}
                   </div>
