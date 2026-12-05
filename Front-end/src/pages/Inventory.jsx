@@ -175,6 +175,7 @@ export default function Inventory() {
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           <div className="relative min-w-0 max-w-full">
             <select
+              aria-label="Filtrar por categoría"
               value={categoryFilter}
               onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
               className="appearance-none w-full max-w-[16rem] truncate bg-bg border border-border rounded pl-4 pr-10 py-2.5 text-sm text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
@@ -188,6 +189,7 @@ export default function Inventory() {
           </div>
           <div className="relative min-w-0 max-w-full">
             <select
+              aria-label="Filtrar por estado de stock"
               value={stockFilter}
               onChange={(e) => { setStockFilter(e.target.value); setPage(1); }}
               className="appearance-none w-full max-w-[16rem] truncate bg-bg border border-border rounded pl-4 pr-10 py-2.5 text-sm text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
@@ -210,12 +212,12 @@ export default function Inventory() {
         <table className="w-full min-w-[60rem] text-left border-collapse">
           <thead>
             <tr className="bg-border/50 border-b border-border">
-              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary w-[10rem]">SKU</th>
-              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary min-w-[14rem]">Producto</th>
-              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary w-[11rem]">Categoría</th>
-              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Stock</th>
-              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary text-right">Precio</th>
-              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary text-right">Acciones</th>
+              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label w-[10rem]">SKU</th>
+              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label min-w-[14rem]">Producto</th>
+              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label w-[11rem]">Categoría</th>
+              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Stock</th>
+              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label text-right">Precio</th>
+              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label text-right">Acciones</th>
             </tr>
           </thead>
           <tbody className="text-sm">
@@ -226,7 +228,7 @@ export default function Inventory() {
               return (
                 <tr key={p.id} className="border-b border-border hover:bg-border/30 transition-colors">
                   <td className="py-4 px-4 font-mono text-text-secondary [overflow-wrap:anywhere]">
-                    {p.sku || p.barcode || <span className="font-sans text-text-secondary/80">Sin código</span>}
+                    {p.sku || p.barcode || <span className="font-sans italic text-text-secondary">Sin código</span>}
                   </td>
                   <td className="py-4 px-4 font-semibold text-white">{p.name}</td>
                   <td className="py-4 px-4 text-text-secondary">
@@ -336,7 +338,7 @@ export default function Inventory() {
             </div>
             <div className="flex-1 overflow-y-auto p-6">
               <div className="mb-6">
-                <label className="block text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary mb-2">Agregar Nueva Categoría</label>
+                <label className="block text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label mb-2">Agregar Nueva Categoría</label>
                 <div className="flex gap-3">
                   <input
                     className="flex-1 bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent focus:ring-1 focus:ring-accent outline-none"
@@ -351,7 +353,7 @@ export default function Inventory() {
                 {categoryError && <div className="text-sm text-error mt-2">{categoryError}</div>}
               </div>
               <div className="space-y-3">
-                <label className="block text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary mb-2">Categorías Existentes</label>
+                <label className="block text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label mb-2">Categorías Existentes</label>
                 {categories.map((cat) => (
                   <div key={cat.id} className="flex items-center justify-between p-4 bg-bg border border-border rounded">
                     <span className="text-white">{cat.name}</span>
@@ -438,22 +440,22 @@ function ProductForm({ product, categories, onClose, onSaved }) {
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
           {error && <div className="text-sm text-error">{error}</div>}
           <div>
-            <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Nombre</label>
+            <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Nombre</label>
             <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" value={form.name} onChange={(e) => handleChange('name', e.target.value)} required />
           </div>
           <div>
-            <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Descripción</label>
+            <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Descripción</label>
             <textarea className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none resize-none h-20" value={form.description} onChange={(e) => handleChange('description', e.target.value)} required />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">
+              <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">
                 Precio Venta{sellByWeight && <span className="normal-case font-normal text-accent"> (por pieza, si aplica)</span>}
               </label>
               <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" type="number" step="0.01" value={form.price} onChange={(e) => handleChange('price', e.target.value)} required />
             </div>
             <div>
-              <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">
+              <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">
                 Precio Compra{sellByWeight && <span className="normal-case font-normal text-accent"> (por pieza, si aplica)</span>}
               </label>
               <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" type="number" step="0.01" value={form.purchase_price} onChange={(e) => handleChange('purchase_price', e.target.value)} required />
@@ -461,18 +463,18 @@ function ProductForm({ product, categories, onClose, onSaved }) {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">
+              <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">
                 Stock {sellByWeight && <span className="normal-case font-normal text-accent">(en gramos)</span>}
               </label>
               <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" type="number" value={form.stock} onChange={(e) => handleChange('stock', e.target.value)} />
             </div>
             <div>
-              <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Stock Mínimo</label>
+              <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Stock Mínimo</label>
               <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" type="number" value={form.min_stock} onChange={(e) => handleChange('min_stock', e.target.value)} />
             </div>
           </div>
           <div>
-            <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Código de Barras</label>
+            <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Código de Barras</label>
             <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" value={form.barcode} onChange={(e) => handleChange('barcode', e.target.value)} />
           </div>
           <div className="p-3 bg-bg border border-border rounded flex flex-col gap-3">
@@ -490,7 +492,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
             </p>
             {sellByWeight && (
               <div>
-                <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Precio por Kg</label>
+                <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Precio por Kg</label>
                 <input
                   className="w-full bg-surface border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none"
                   type="number"
@@ -506,7 +508,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
             )}
           </div>
           <div>
-            <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Categoría</label>
+            <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Categoría</label>
             <select className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" value={form.category_id} onChange={(e) => handleChange('category_id', e.target.value)}>
               <option value="">Sin categoría</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

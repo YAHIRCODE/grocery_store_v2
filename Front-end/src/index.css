@@ -60,9 +60,11 @@
   --color-structural: #EEF0F3;
   /* #0D9488 daba 3.7:1 sobre blanco; #0F766E da 5.5:1 */
   --color-accent: #0F766E;
-  --color-error: #DC2626;
+  /* #DC2626 daba 4.1:1 sobre su propio tinte al 10 %; #B91C1C da 5.5:1 */
+  --color-error: #B91C1C;
   --color-success: #15803D;
-  --color-warning: #B45309;
+  /* #B45309 daba 4.4:1 sobre su propio tinte al 10 %; #92400E da 6.1:1 */
+  --color-warning: #92400E;
   --color-label: #4A6582;
 
   --color-white: #1A1D23;

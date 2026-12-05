@@ -40,8 +40,8 @@ Cada color tiene un solo significado:
 |---|---|---|---|---|
 | `accent` | Acción / navegación | `#8BF2E6` (14.4:1) | `#0F766E` (5.5:1) | Botón primario, menú activo, foco, enlaces |
 | `success` | Todo bien | `#4ADE80` (10.9:1) | `#15803D` (5.0:1) | Pagado, Activo, Al corriente, stock OK, ganancia, Cobrado |
-| `warning` | Requiere atención | `#FBBF24` (11.4:1) | `#B45309` (5.0:1) | Pendiente, stock bajo, revisión pendiente |
-| `error` | Problema | `#FFB4AB` (11.2:1) | `#DC2626` (4.8:1) | Vencido, sin stock, cancelada, errores |
+| `warning` | Requiere atención | `#FBBF24` (11.4:1) | `#92400E` (7.1:1) | Pendiente, stock bajo, revisión pendiente |
+| `error` | Problema | `#FFB4AB` (11.2:1) | `#B91C1C` (6.5:1) | Vencido, sin stock, cancelada, errores |
 | `label` | Etiquetas de KPIs y encabezados | `#8FA8C2` (6.9:1) | `#4A6582` (6.0:1) | Sustituye a `text-structural` (2.4:1) |
 
 Contrastes medidos sobre `surface`. El acento del modo claro pasó de `#0D9488`

@@ -324,6 +324,7 @@ export default function PointOfSale() {
   return (
     <div className="h-screen flex flex-col overflow-hidden">
       <header className="relative w-full h-16 bg-surface border-b border-border flex items-center gap-4 px-6 z-30 shrink-0">
+        <h1 className="sr-only">Punto de venta</h1>
         <div className="flex-1 max-w-2xl relative">
           <Search size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input
@@ -464,7 +465,7 @@ export default function PointOfSale() {
                       onChange={(e) => setQty(item.lineId, parseInt(e.target.value, 10))}
                       onFocus={(e) => e.target.select()}
                       onKeyDown={(e) => { if (e.key === 'Enter') focusSearch(); }}
-                      className="w-10 bg-transparent text-center font-mono tabular-nums text-white text-sm rounded focus:outline-none focus:ring-1 focus:ring-accent [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-10 h-7 bg-transparent text-center font-mono tabular-nums text-white text-sm rounded focus:outline-none focus:ring-1 focus:ring-accent [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                     />
                     <button onClick={() => setQty(item.lineId, item.qty + 1)} aria-label={`Agregar una pieza de ${item.name}`} className={iconBtn}>
                       <Plus size={16} />
@@ -498,7 +499,7 @@ export default function PointOfSale() {
               <span className="text-text-secondary tabular-nums">{nf.format(totalItems)} {totalItems === 1 ? 'artículo' : 'artículos'}</span>
             )}
             {cart.length > 0 && (
-              <button onClick={clearCart} className="text-text-secondary hover:text-error transition-colors font-semibold">Cancelar venta</button>
+              <button onClick={clearCart} className="py-1 text-text-secondary hover:text-error transition-colors font-semibold">Cancelar venta</button>
             )}
           </div>
         </section>
@@ -510,7 +511,7 @@ export default function PointOfSale() {
               <button
                 onClick={() => setShowClientPicker((v) => !v)}
                 aria-expanded={showClientPicker}
-                className="text-sm text-white hover:text-accent transition-colors text-left truncate flex-1"
+                className="py-1 text-sm text-white hover:text-accent transition-colors text-left truncate flex-1"
               >
                 {clientName} <span className="text-text-secondary">· cambiar</span>
               </button>

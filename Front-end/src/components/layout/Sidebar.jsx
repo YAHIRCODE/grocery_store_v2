@@ -57,9 +57,9 @@ export default function Sidebar({ collapsed, mobileOpen = false, onNavigate }) {
             <Store size={20} className="text-accent" />
           </div>
           <div>
-            <h1 className="text-[16px] leading-[20px] font-bold text-accent tracking-tight">
+            <p className="text-[16px] leading-[20px] font-bold text-accent tracking-tight">
               Abarrotes Katy
-            </h1>
+            </p>
             <p className="text-[11px] leading-[14px] text-text-secondary">
               Sistema de gestión
             </p>
@@ -77,7 +77,7 @@ export default function Sidebar({ collapsed, mobileOpen = false, onNavigate }) {
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
                 isActive
-                  ? 'bg-accent/10 text-accent border border-accent/20'
+                  ? 'bg-accent/[0.06] text-accent font-semibold border border-accent/25'
                   : 'text-text-secondary hover:bg-border/30 hover:text-white border border-transparent'
               }`
             }
@@ -100,7 +100,7 @@ export default function Sidebar({ collapsed, mobileOpen = false, onNavigate }) {
         </button>
         <div className="flex items-center gap-3 px-3 py-3 rounded-lg bg-bg border border-border mb-3">
           <div className="w-9 h-9 rounded-lg bg-structural/20 border border-border flex items-center justify-center">
-            <span className="text-[12px] font-bold text-accent">
+            <span className="text-[12px] font-bold text-label">
               {user?.employee ? `${user.employee.first_name?.[0] || ''}${user.employee.last_name?.[0] || ''}` : (user?.name || '?').split(' ').map((w) => w[0]).slice(0, 2).join('')}
             </span>
           </div>
