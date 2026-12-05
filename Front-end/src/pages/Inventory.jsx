@@ -20,6 +20,23 @@ const STOCK_STYLE = {
   out: { dot: 'bg-error', badge: 'bg-error/10 border border-error/40 text-error' },
 };
 
+
+const qty = new Intl.NumberFormat('es-MX');
+const unitsLabel = (n) => `${qty.format(n)} ${n === 1 ? 'unidad' : 'unidades'}`;
+
+// Páginas visibles: 1 … actual±1 … última
+function pageWindow(page, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const set = new Set([1, total, page - 1, page, page + 1].filter((n) => n >= 1 && n <= total));
+  const sorted = [...set].sort((a, b) => a - b);
+  const out = [];
+  sorted.forEach((n, i) => {
+    if (i > 0 && n - sorted[i - 1] > 1) out.push(`gap-${n}`);
+    out.push(n);
+  });
+  return out;
+}
+
 export default function Inventory() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -74,7 +91,9 @@ export default function Inventory() {
     return true;
   });
 
-  const totalPages = Math.ceil(filtered.length / perPage);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const pageItems = pageWindow(page, totalPages);
+  const hasFilters = categoryFilter !== 'all' || stockFilter !== 'all';
   const paged = filtered.slice((page - 1) * perPage, page * perPage);
 
   const addCategory = async () => {
@@ -120,13 +139,13 @@ export default function Inventory() {
   }
 
   return (
-    <div className="p-8 space-y-6">
-      <div className="flex justify-between items-end">
+    <div className="p-4 sm:p-8 space-y-6">
+      <div className="flex flex-wrap justify-between items-end gap-4">
         <div>
           <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-white mb-1">Catálogo de Inventario</h1>
           <p className="text-sm text-text-secondary">Gestiona productos, niveles de stock y precios de tu tienda.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => { setCategoryError(''); setShowCategories(true); }}
             className="flex items-center gap-2 px-4 py-2.5 bg-surface border border-border text-text-secondary text-sm rounded hover:bg-border/30 hover:border-accent transition-colors"
@@ -152,13 +171,13 @@ export default function Inventory() {
         <div className="text-sm text-error bg-error/10 border border-error/30 rounded-lg px-4 py-3">{listError}</div>
       )}
 
-      <div className="bg-surface p-4 rounded-t-lg border border-border border-b-0 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="relative">
+      <div className="bg-surface p-4 rounded-t-lg border border-border border-b-0 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
+          <div className="relative min-w-0 max-w-full">
             <select
               value={categoryFilter}
               onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
-              className="appearance-none bg-bg border border-border rounded pl-4 pr-10 py-2.5 text-sm text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
+              className="appearance-none w-full max-w-[16rem] truncate bg-bg border border-border rounded pl-4 pr-10 py-2.5 text-sm text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
             >
               <option value="all">Todas las Categorías</option>
               {categories.map((c) => (
@@ -167,11 +186,11 @@ export default function Inventory() {
             </select>
             <ChevronDown size={20} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           </div>
-          <div className="relative">
+          <div className="relative min-w-0 max-w-full">
             <select
               value={stockFilter}
               onChange={(e) => { setStockFilter(e.target.value); setPage(1); }}
-              className="appearance-none bg-bg border border-border rounded pl-4 pr-10 py-2.5 text-sm text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
+              className="appearance-none w-full max-w-[16rem] truncate bg-bg border border-border rounded pl-4 pr-10 py-2.5 text-sm text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
             >
               <option value="all">Estado de Stock</option>
               <option value="ok">En Stock</option>
@@ -181,16 +200,19 @@ export default function Inventory() {
             <ChevronDown size={20} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           </div>
         </div>
-        <span className="text-sm text-text-secondary">Mostrando {paged.length} de {filtered.length} artículos</span>
+        <span className="text-sm text-text-secondary tabular-nums">
+          Mostrando {qty.format(paged.length)} de {qty.format(filtered.length)} {filtered.length === 1 ? 'artículo' : 'artículos'}
+        </span>
       </div>
 
       <div className="bg-surface border border-border rounded-b-lg overflow-hidden">
-        <table className="w-full text-left border-collapse">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[60rem] text-left border-collapse">
           <thead>
             <tr className="bg-border/50 border-b border-border">
-              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">SKU</th>
-              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Producto</th>
-              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Categoría</th>
+              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary w-[10rem]">SKU</th>
+              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary min-w-[14rem]">Producto</th>
+              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary w-[11rem]">Categoría</th>
               <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Stock</th>
               <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary text-right">Precio</th>
               <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary text-right">Acciones</th>
@@ -203,62 +225,103 @@ export default function Inventory() {
               const weightUnit = p.saleUnits?.find((u) => u.unit_type === 'weight');
               return (
                 <tr key={p.id} className="border-b border-border hover:bg-border/30 transition-colors">
-                  <td className="py-4 px-4 font-mono text-text-secondary">{p.sku || p.barcode || `#${p.id}`}</td>
+                  <td className="py-4 px-4 font-mono text-text-secondary [overflow-wrap:anywhere]">
+                    {p.sku || p.barcode || <span className="font-sans text-text-secondary/80">Sin código</span>}
+                  </td>
                   <td className="py-4 px-4 font-semibold text-white">{p.name}</td>
-                  <td className="py-4 px-4 text-text-secondary">{p.category?.name || '—'}</td>
+                  <td className="py-4 px-4 text-text-secondary">
+                    <span className="line-clamp-2" title={p.category?.name || undefined}>{p.category?.name || '—'}</span>
+                  </td>
                   <td className="py-4 px-4">
-                    <span className={`inline-flex items-center gap-2 px-3 py-1 rounded font-mono ${style.badge}`}>
-                      <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
-                      {p.stock || 0} unidades{status === 'low' ? ' (Bajo)' : ''}
+                    <span className={`inline-flex items-center gap-2 px-3 py-1 rounded font-mono whitespace-nowrap ${style.badge}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${style.dot}`} />
+                      {unitsLabel(Number(p.stock || 0))}{status === 'low' ? ' (Bajo)' : ''}
                     </span>
                   </td>
-                  <td className="py-4 px-4 font-mono text-right">
+                  <td className="py-4 px-4 font-mono text-right whitespace-nowrap">
                     {fmt(p.price)}
                     {weightUnit && <div className="text-[11px] text-accent">{fmt(weightUnit.unit_price)}/kg</div>}
                   </td>
-                  <td className="py-4 px-4 text-right">
+                  <td className="py-4 px-4 text-right whitespace-nowrap">
                     <button
                       onClick={() => { setEditingProduct(p); setShowProductForm(true); }}
+                      aria-label={`Editar ${p.name}`}
+                      title="Editar"
                       className="p-1 text-text-secondary hover:text-accent transition-colors"
-                    ><Pencil size={18} /></button>
+                    ><Pencil size={18} aria-hidden="true" /></button>
                     <button
                       onClick={() => deleteProduct(p.id)}
+                      aria-label={`Eliminar ${p.name}`}
+                      title="Eliminar"
                       className="p-1 text-text-secondary hover:text-error transition-colors"
-                    ><Trash2 size={18} /></button>
+                    ><Trash2 size={18} aria-hidden="true" /></button>
                   </td>
                 </tr>
               );
             })}
+            {paged.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-4 py-14 text-center">
+                  {hasFilters ? (
+                    <>
+                      <p className="text-white font-semibold">Ningún producto coincide con los filtros</p>
+                      <button
+                        onClick={() => { setCategoryFilter('all'); setStockFilter('all'); setPage(1); }}
+                        className="mt-3 text-sm text-accent hover:underline"
+                      >Quitar filtros</button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-white font-semibold">Todavía no hay productos</p>
+                      <p className="text-sm text-text-secondary mt-1">Agrega el primero para empezar a vender e inventariar.</p>
+                      <button
+                        onClick={() => { setEditingProduct(null); setShowProductForm(true); }}
+                        className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 bg-accent text-bg text-sm rounded font-semibold hover:opacity-90"
+                      ><Plus size={18} aria-hidden="true" /> Agregar producto</button>
+                    </>
+                  )}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
+        </div>
 
+        {totalPages > 1 && (
         <div className="px-4 py-3 border-t border-border bg-surface flex justify-between items-center">
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
+            aria-label="Página anterior"
             className="text-text-secondary hover:text-accent disabled:opacity-50"
             disabled={page <= 1}
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={20} aria-hidden="true" />
           </button>
-          <div className="flex gap-2">
-            {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => i + 1).map((p) => (
+          <nav aria-label="Páginas" className="flex items-center gap-2">
+            {pageItems.map((p) => (typeof p === 'string' ? (
+              <span key={p} className="w-6 text-center text-text-secondary" aria-hidden="true">…</span>
+            ) : (
               <button
                 key={p}
                 onClick={() => setPage(p)}
-                className={`w-8 h-8 rounded text-sm ${page === p ? 'bg-accent text-bg font-semibold' : 'text-text-secondary hover:bg-border hover:text-white'}`}
+                aria-current={page === p ? 'page' : undefined}
+                className={`min-w-8 h-8 px-1 rounded text-sm tabular-nums ${page === p ? 'bg-accent text-bg font-semibold' : 'text-text-secondary hover:bg-border hover:text-white'}`}
               >
                 {p}
               </button>
-            ))}
-          </div>
+            )))}
+            <span className="ml-2 text-xs text-text-secondary tabular-nums hidden sm:inline">Página {page} de {totalPages}</span>
+          </nav>
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            aria-label="Página siguiente"
             className="text-text-secondary hover:text-accent disabled:opacity-50"
             disabled={page >= totalPages}
           >
-            <ChevronRight size={20} />
+            <ChevronRight size={20} aria-hidden="true" />
           </button>
         </div>
+        )}
       </div>
 
       {showCategories && (

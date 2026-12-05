@@ -31,7 +31,7 @@ const NAV_ITEMS = [
   { to: '/admin', label: 'Administración', icon: Settings, roles: ['Administrador'] },
 ];
 
-export default function Sidebar({ collapsed }) {
+export default function Sidebar({ collapsed, mobileOpen = false, onNavigate }) {
   const { user, logout } = useAuth();
   const roleName = user?.role?.name;
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('theme') !== 'light');
@@ -45,8 +45,9 @@ export default function Sidebar({ collapsed }) {
 
   return (
     <nav
-      className={`hidden md:flex flex-col h-screen w-60 bg-surface border-r border-border fixed left-0 top-0 z-20 transition-transform duration-200 ${
-        collapsed ? '-translate-x-full' : 'translate-x-0'
+      aria-label="Menú principal"
+      className={`${mobileOpen ? 'flex z-50' : 'hidden z-20'} md:flex flex-col h-screen w-60 bg-surface border-r border-border fixed left-0 top-0 transition-transform duration-200 ${
+        collapsed && !mobileOpen ? '-translate-x-full' : 'translate-x-0'
       }`}
     >
       {/* Header */}
@@ -72,6 +73,7 @@ export default function Sidebar({ collapsed }) {
           <NavLink
             key={item.to}
             to={item.to}
+            onClick={onNavigate}
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
                 isActive

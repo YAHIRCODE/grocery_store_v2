@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, Menu } from 'lucide-react';
 import { useAuth } from '../../context/useAuth';
 import Sidebar from './Sidebar';
 import DataToggle from '../../dev/DataToggle';
@@ -8,6 +8,7 @@ import DataToggle from '../../dev/DataToggle';
 export default function AppLayout() {
   const { user, loading } = useAuth();
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebarCollapsed') === 'true');
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem('sidebarCollapsed', String(collapsed));
@@ -29,7 +30,18 @@ export default function AppLayout() {
 
   return (
     <div className="bg-bg min-h-screen text-on-surface antialiased">
-      <Sidebar collapsed={collapsed} />
+      <Sidebar collapsed={collapsed} mobileOpen={mobileOpen} onNavigate={() => setMobileOpen(false)} />
+      {mobileOpen && (
+        <div className="md:hidden fixed inset-0 z-40 bg-black/50" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+      )}
+      <button
+        onClick={() => setMobileOpen(true)}
+        aria-label="Abrir menú"
+        aria-expanded={mobileOpen}
+        className="md:hidden fixed bottom-4 left-4 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-surface border border-border text-text-secondary shadow-lg hover:text-accent hover:border-accent"
+      >
+        <Menu size={20} aria-hidden="true" />
+      </button>
       <button
         onClick={() => setCollapsed((prev) => !prev)}
         title={collapsed ? 'Mostrar menú' : 'Ocultar menú'}

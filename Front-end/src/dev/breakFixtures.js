@@ -83,7 +83,7 @@ export function cartFixture(state) {
   const line = (prod, extra = {}) => ({
     lineId: `fx-${prod.id}-${extra.qty || extra.grams || 1}`,
     product_id: prod.id, name: prod.name, barcode: prod.barcode || '',
-    unitType: 'unit', price: Number(prod.price), qty: 1, ...extra,
+    unitType: 'unit', price: Number(prod.price), qty: 1, stock: prod.stock, ...extra,
   });
   if (state === 'worst') {
     return [

@@ -25,6 +25,8 @@ const fieldLabel = 'text-xs font-semibold text-label';
 const moneyInput =
   'w-full bg-surface border border-border rounded pl-7 pr-3 py-2 text-base font-mono tabular-nums text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent';
 
+const nf = new Intl.NumberFormat('es-MX');
+
 export default function PointOfSale() {
   const navigate = useNavigate();
   const searchRef = useRef(null);
@@ -363,7 +365,7 @@ export default function PointOfSale() {
                         {p.barcode && <span className="font-mono">{p.barcode}</span>}
                         {!weightUnit && (
                           <span className={out ? 'text-error font-semibold' : stock <= (p.min_stock || 0) ? 'text-warning' : ''}>
-                            {out ? 'Sin stock' : `${stock} en stock`}
+                            {out ? 'Sin stock' : `${nf.format(stock)} en stock`}
                           </span>
                         )}
                       </div>
@@ -403,9 +405,9 @@ export default function PointOfSale() {
         </div>
       )}
 
-      <div className="flex-1 flex overflow-hidden p-4 gap-4 min-h-0">
-        <section aria-label="Carrito" className="flex-1 min-w-0 bg-surface border border-border rounded-lg flex flex-col overflow-hidden">
-          <div className="grid grid-cols-[minmax(7rem,1fr)_6.5rem_6rem_2rem] xl:grid-cols-[minmax(10rem,1fr)_7rem_6rem_6.5rem_2rem] gap-3 px-4 py-3 border-b border-border text-xs font-semibold text-label items-center">
+      <div className="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden p-4 gap-4 min-h-0">
+        <section aria-label="Carrito" className="flex-1 min-w-0 min-h-[24rem] md:min-h-0 bg-surface border border-border rounded-lg flex flex-col overflow-hidden">
+          <div className="grid grid-cols-[minmax(7rem,1fr)_6.5rem_8rem_2rem] xl:grid-cols-[minmax(10rem,1fr)_7rem_7.5rem_8rem_2rem] gap-2 xl:gap-3 px-4 py-3 border-b border-border text-xs font-semibold text-label items-center">
             <div>Producto</div>
             <div className="text-center">Cantidad</div>
             <div className="text-right hidden xl:block">Precio</div>
@@ -418,7 +420,7 @@ export default function PointOfSale() {
               <div
                 key={item.lineId}
                 ref={(el) => { rowRefs.current[item.lineId] = el; }}
-                className={`grid grid-cols-[minmax(7rem,1fr)_6.5rem_6rem_2rem] xl:grid-cols-[minmax(10rem,1fr)_7rem_6rem_6.5rem_2rem] gap-3 px-4 py-2.5 border-b border-border items-center transition-colors ${item.lineId === lastLineId ? 'bg-accent/5' : 'hover:bg-surface'}`}
+                className={`grid grid-cols-[minmax(7rem,1fr)_6.5rem_8rem_2rem] xl:grid-cols-[minmax(10rem,1fr)_7rem_7.5rem_8rem_2rem] gap-2 xl:gap-3 px-4 py-2.5 border-b border-border items-center transition-colors ${item.lineId === lastLineId ? 'bg-accent/5' : 'hover:bg-surface'}`}
               >
                 <div className="min-w-0">
                   <div className="text-sm text-white font-semibold line-clamp-2">{item.name}</div>
@@ -426,6 +428,11 @@ export default function PointOfSale() {
                     <span className="xl:hidden font-mono tabular-nums">{item.unitType === 'weight' ? `${fmt(item.pricePerKg)}/kg` : fmt(item.price)}{item.barcode && ' · '}</span>
                     {item.barcode && <span className="font-mono">{item.barcode}</span>}
                   </div>
+                  {item.unitType !== 'weight' && item.stock != null && item.qty > Number(item.stock) && (
+                    <div className="text-xs font-semibold text-warning">
+                      {Number(item.stock) <= 0 ? 'Sin stock en sistema' : `Solo hay ${nf.format(Number(item.stock))} en sistema`}
+                    </div>
+                  )}
                 </div>
                 {item.unitType === 'weight' ? (
                   <label className="flex items-center justify-center gap-1">
@@ -464,10 +471,10 @@ export default function PointOfSale() {
                     </button>
                   </div>
                 )}
-                <div className="text-right font-mono tabular-nums text-sm text-text-secondary hidden xl:block">
+                <div className="text-right font-mono tabular-nums text-sm text-text-secondary hidden xl:block whitespace-nowrap">
                   {item.unitType === 'weight' ? `${fmt(item.pricePerKg)}/kg` : fmt(item.price)}
                 </div>
-                <div className="text-right font-mono tabular-nums text-white">{fmt(lineTotal(item))}</div>
+                <div className="text-right font-mono tabular-nums text-white whitespace-nowrap">{fmt(lineTotal(item))}</div>
                 <button onClick={() => removeItem(item.lineId)} aria-label={`Quitar ${item.name} del carrito`} className={`${iconBtn} hover:text-error hover:bg-error/10`}>
                   <Trash2 size={16} />
                 </button>
@@ -488,7 +495,7 @@ export default function PointOfSale() {
                 <button onClick={undoRemove} className="font-semibold text-accent hover:underline">Deshacer</button>
               </span>
             ) : (
-              <span className="text-text-secondary tabular-nums">{totalItems} {totalItems === 1 ? 'artículo' : 'artículos'}</span>
+              <span className="text-text-secondary tabular-nums">{nf.format(totalItems)} {totalItems === 1 ? 'artículo' : 'artículos'}</span>
             )}
             {cart.length > 0 && (
               <button onClick={clearCart} className="text-text-secondary hover:text-error transition-colors font-semibold">Cancelar venta</button>
@@ -496,7 +503,7 @@ export default function PointOfSale() {
           </div>
         </section>
 
-        <aside aria-label="Cobro" className="w-[clamp(300px,30%,380px)] shrink-0 bg-surface border border-border rounded-lg flex flex-col overflow-hidden">
+        <aside aria-label="Cobro" className="w-full md:w-[clamp(300px,30%,380px)] shrink-0 bg-surface border border-border rounded-lg flex flex-col overflow-hidden">
           <div ref={pickerRef} className="p-4 border-b border-border relative">
             <div className="flex items-center gap-2">
               <User size={18} className="text-text-secondary shrink-0" aria-hidden="true" />
@@ -548,14 +555,14 @@ export default function PointOfSale() {
           </div>
 
           <div className="px-4 py-4 border-b border-border">
-            <div className="flex justify-between items-baseline">
-              <span className="text-sm font-semibold text-label">Total a pagar</span>
-              <span className="text-[34px] leading-[40px] tracking-tight font-bold text-white font-mono tabular-nums">{fmt(subtotal)}</span>
+            <div className="flex flex-wrap justify-between items-baseline gap-x-3">
+              <span className="text-sm font-semibold text-label whitespace-nowrap">Total a pagar</span>
+              <span className="ml-auto text-[34px] leading-[40px] tracking-tight font-bold text-white font-mono tabular-nums whitespace-nowrap">{fmt(subtotal)}</span>
             </div>
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
-            <div role="radiogroup" aria-label="Forma de pago" className="grid grid-cols-3 xl:grid-cols-5 gap-1.5">
+            <div role="radiogroup" aria-label="Forma de pago" className="grid grid-cols-3 2xl:grid-cols-5 gap-1.5">
               {PAYMENT_METHODS.map((m) => (
                 <button
                   key={m.key}
@@ -570,7 +577,7 @@ export default function PointOfSale() {
                   }`}
                 >
                   <m.icon size={18} className={paymentMethod === m.key ? 'text-accent' : ''} aria-hidden="true" />
-                  <span className="truncate max-w-full">{m.label}</span>
+                  <span className="max-w-full text-center leading-tight">{m.label}</span>
                 </button>
               ))}
             </div>
