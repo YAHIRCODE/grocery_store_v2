@@ -45,13 +45,13 @@ export default function AppLayout() {
       <button
         onClick={() => setCollapsed((prev) => !prev)}
         title={collapsed ? 'Mostrar menú' : 'Ocultar menú'}
-        className={`hidden md:flex fixed top-5 z-30 w-7 h-7 items-center justify-center rounded-full bg-surface border border-border text-text-secondary hover:text-accent hover:border-accent transition-all duration-200 ${
+        className={`hidden md:flex fixed top-5 z-40 w-7 h-7 items-center justify-center rounded-full bg-surface border border-border text-text-secondary hover:text-accent hover:border-accent transition-all duration-200 ${
           collapsed ? 'left-2' : 'left-[228px]'
         }`}
       >
         {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
       </button>
-      <main className={`ml-0 min-h-screen transition-all duration-200 ${collapsed ? 'md:ml-0' : 'md:ml-60'}`}>
+      <main className={`ml-0 min-h-screen transition-all duration-200 ${collapsed ? 'md:ml-0 md:pl-11' : 'md:ml-60'}`}>
         <Outlet />
       </main>
       {import.meta.env.DEV && <DataToggle />}
