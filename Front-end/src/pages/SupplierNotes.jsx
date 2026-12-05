@@ -128,15 +128,16 @@ export default function SupplierNotes() {
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">
+      <h1 className="sr-only">Notas de proveedor</h1>
       <div className="flex-1 flex gap-4 p-4 overflow-hidden">
-        <div className="w-1/3 min-w-[320px] max-w-[400px] flex flex-col gap-3">
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="bg-surface rounded-lg border border-border p-2 flex gap-2 flex-1">
+        <div className="w-1/3 min-w-[320px] max-w-[400px] shrink-0 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="bg-surface rounded-lg border border-border p-2 flex gap-2 flex-1 min-w-fit">
               {TABS.map((tab) => (
                 <button
                   key={tab.key}
                   onClick={() => { setActiveTab(tab.key); setSelectedNote(null); }}
-                  className={`flex-1 py-1 px-2 rounded text-[12px] leading-[16px] tracking-widest uppercase font-bold transition-colors ${
+                  className={`flex-1 whitespace-nowrap py-1 px-1.5 rounded text-[11px] leading-[16px] tracking-wide uppercase font-bold transition-colors ${
                     activeTab === tab.key
                       ? 'bg-structural/30 text-accent border border-accent/30'
                       : 'text-text-secondary hover:bg-border/50'

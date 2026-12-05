@@ -94,9 +94,15 @@ Route::middleware(['auth:sanctum', 'role:Cajero,Administrador'])->group(function
     Route::post('client-debts/{id}/pay', [ClientDebtController::class, 'pay']);
 });
 
-// Proveedores y deudas
+// Proveedores: el Almacenista solo puede leerlos (los necesita para registrar notas de proveedor)
+Route::middleware(['auth:sanctum', 'role:Administrador,Almacenista'])->group(function () {
+    Route::get('suppliers', [SupplierController::class, 'index']);
+    Route::get('suppliers/{supplier}', [SupplierController::class, 'show']);
+});
+
+// Proveedores (escritura) y deudas: solo Administrador
 Route::middleware(['auth:sanctum', 'role:Administrador'])->group(function () {
-    Route::apiResource('suppliers', SupplierController::class);
+    Route::apiResource('suppliers', SupplierController::class)->except(['index', 'show']);
     Route::apiResource('supplier-debts', SupplierDebtController::class);
 });
 

@@ -209,10 +209,10 @@ export default function Inventory() {
 
       <div className="bg-surface border border-border rounded-b-lg overflow-hidden">
         <div className="overflow-x-auto">
-        <table className="w-full min-w-[60rem] text-left border-collapse">
+        <table className="w-full min-w-[44rem] xl:min-w-[60rem] text-left border-collapse">
           <thead>
             <tr className="bg-border/50 border-b border-border">
-              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label w-[10rem]">SKU</th>
+              <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label w-[10rem] hidden xl:table-cell">SKU</th>
               <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label min-w-[14rem]">Producto</th>
               <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label w-[11rem]">Categoría</th>
               <th className="py-3 px-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Stock</th>
@@ -227,10 +227,15 @@ export default function Inventory() {
               const weightUnit = p.saleUnits?.find((u) => u.unit_type === 'weight');
               return (
                 <tr key={p.id} className="border-b border-border hover:bg-border/30 transition-colors">
-                  <td className="py-4 px-4 font-mono text-text-secondary [overflow-wrap:anywhere]">
+                  <td className="py-4 px-4 font-mono text-text-secondary [overflow-wrap:anywhere] hidden xl:table-cell">
                     {p.sku || p.barcode || <span className="font-sans italic text-text-secondary">Sin código</span>}
                   </td>
-                  <td className="py-4 px-4 font-semibold text-white">{p.name}</td>
+                  <td className="py-4 px-4 font-semibold text-white">
+                    {p.name}
+                    {(p.sku || p.barcode) && (
+                      <div className="xl:hidden mt-0.5 text-xs font-normal font-mono text-text-secondary [overflow-wrap:anywhere]">{p.sku || p.barcode}</div>
+                    )}
+                  </td>
                   <td className="py-4 px-4 text-text-secondary">
                     <span className="line-clamp-2" title={p.category?.name || undefined}>{p.category?.name || '—'}</span>
                   </td>

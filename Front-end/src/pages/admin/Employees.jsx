@@ -141,9 +141,9 @@ export default function Employees() {
         <div className="py-3 mt-auto border-t border-border flex justify-between items-center text-text-secondary text-[12px] font-mono px-4">
           <span>Mostrando {paged.length} de {employees.length} empleados</span>
           <div className="flex space-x-2 items-center">
-            <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} className="hover:text-white disabled:opacity-50"><ChevronLeft size={14} /></button>
+            <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} aria-label="Página anterior" className="p-1.5 hover:text-white disabled:opacity-50"><ChevronLeft size={14} aria-hidden="true" /></button>
             <span className="text-white">{page}</span>
-            <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className="hover:text-white disabled:opacity-50"><ChevronRight size={14} /></button>
+            <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} aria-label="Página siguiente" className="p-1.5 hover:text-white disabled:opacity-50"><ChevronRight size={14} aria-hidden="true" /></button>
           </div>
         </div>
       </div>

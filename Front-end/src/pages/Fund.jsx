@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Download, Plus, CheckCircle, Shield, X } from 'lucide-react';
 import api from '../services/api';
+import { formatMoney as fmt } from '../utils/format';
 
 export default function Fund() {
   const [fund, setFund] = useState(null);
@@ -72,7 +73,7 @@ export default function Fund() {
     <div className="p-8 space-y-6">
       <div className="flex justify-between items-end">
         <div>
-          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Fondo de Pago a Proveedores</h2>
+          <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Fondo de Pago a Proveedores</h1>
           <p className="text-base text-text-secondary mt-1">Gestiona asignaciones diarias y rastrea desembolsos.</p>
         </div>
         <div className="flex space-x-3">
@@ -106,7 +107,7 @@ export default function Fund() {
           </div>
           <div className="relative z-10">
             <div className="flex items-baseline space-x-1 mb-2">
-              <span className="text-[48px] leading-tight font-bold text-white tracking-tight">${balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              <span className="text-[48px] leading-tight font-bold text-white tracking-tight">{fmt(balance)}</span>
             </div>
           </div>
         </div>
@@ -116,13 +117,13 @@ export default function Fund() {
             <div className="flex justify-between items-center mb-3">
               <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Límite Diario de Retiro</span>
             </div>
-            <div className="font-mono text-[24px] font-bold text-white mb-2">${dailyLimit.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+            <div className="font-mono text-[24px] font-bold text-white mb-2">{fmt(dailyLimit)}</div>
             <div className="w-full bg-border rounded-full h-1.5 mb-1 overflow-hidden">
               <div className="bg-accent h-1.5 rounded-full" style={{ width: `${usagePct}%` }} />
             </div>
             <div className="flex justify-between font-mono text-[11px] text-text-secondary">
-              <span>${(definedAmount - balance).toLocaleString('en-US', { minimumFractionDigits: 2 })} Usado</span>
-              <span>${balance.toLocaleString('en-US', { minimumFractionDigits: 2 })} Restante</span>
+              <span>{fmt((definedAmount - balance))} Usado</span>
+              <span>{fmt(balance)} Restante</span>
             </div>
           </div>
 
@@ -162,7 +163,7 @@ export default function Fund() {
               {(suppliersPending || []).map((s, i) => (
                 <tr key={s.id || i} className="hover:bg-border/30 transition-colors">
                   <td className="py-4 px-4 text-white">{s.company_name || s.name}</td>
-                  <td className="py-4 px-4 text-right text-error">${(s.debts_sum_amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                  <td className="py-4 px-4 text-right text-error">{fmt((s.debts_sum_amount || 0))}</td>
                 </tr>
               ))}
               {(!suppliersPending || suppliersPending.length === 0) && (
@@ -193,7 +194,7 @@ export default function Fund() {
                 <tr key={m.id || i} className="hover:bg-border/30 transition-colors">
                   <td className="py-4 px-4 text-text-secondary">{m.created_at ? new Date(m.created_at).toLocaleString('es-MX') : '-'}</td>
                   <td className="py-4 px-4 text-white">{m.type}</td>
-                  <td className="py-4 px-4 text-right text-white">${Number(m.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                  <td className="py-4 px-4 text-right text-white">{fmt(Number(m.amount || 0))}</td>
                   <td className="py-4 px-4 text-white">{m.employee ? `${m.employee.first_name || ''} ${m.employee.last_name || ''}`.trim() : '-'}</td>
                   <td className="py-4 px-4 text-text-secondary">{m.reason || '-'}</td>
                 </tr>

@@ -56,13 +56,15 @@
   --color-surface: #FFFFFF;
   --color-border: #E2E4E9;
   --color-on-surface: #1A1D23;
-  --color-text-secondary: #6B7280;
+  /* #6B7280 daba 4.3:1 sobre los encabezados grises; #5B6371 da 5.3:1 */
+  --color-text-secondary: #5B6371;
   --color-structural: #EEF0F3;
-  /* #0D9488 daba 3.7:1 sobre blanco; #0F766E da 5.5:1 */
-  --color-accent: #0F766E;
+  /* #0F766E daba 4.4:1 en pestañas activas (sobre su tinte); #0D6B64 da 5.0:1 y 6.4:1 sobre blanco */
+  --color-accent: #0D6B64;
   /* #DC2626 daba 4.1:1 sobre su propio tinte al 10 %; #B91C1C da 5.5:1 */
   --color-error: #B91C1C;
-  --color-success: #15803D;
+  /* #15803D daba 4.4:1 en insignias (sobre su tinte); #166534 da 6.1:1 */
+  --color-success: #166534;
   /* #B45309 daba 4.4:1 sobre su propio tinte al 10 %; #92400E da 6.1:1 */
   --color-warning: #92400E;
   --color-label: #4A6582;

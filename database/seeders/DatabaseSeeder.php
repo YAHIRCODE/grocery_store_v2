@@ -21,5 +21,8 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Administrador y Almacenista de prueba (contraseña: password)
+        $this->call(RoleTestUsersSeeder::class);
     }
 }

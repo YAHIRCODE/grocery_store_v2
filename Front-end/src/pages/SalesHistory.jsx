@@ -200,7 +200,7 @@ export default function SalesHistory() {
           <ArrowLeft size={20} />
         </button>
         <div>
-          <h2 className="text-[28px] leading-[36px] tracking-tight font-bold text-white">Historial de Ventas</h2>
+          <h1 className="text-[28px] leading-[36px] tracking-tight font-bold text-white">Historial de Ventas</h1>
           <p className="text-sm text-text-secondary mt-1">
             Consulta tickets pasados, cambia el cliente asignado o corrige el producto de una línea.
           </p>

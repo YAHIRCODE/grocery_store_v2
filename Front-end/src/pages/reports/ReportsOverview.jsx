@@ -142,10 +142,10 @@ export default function ReportsOverview() {
               );
             })}
           </div>
-          <div className="flex justify-between w-full px-4 mt-2 opacity-50">
+          <div className="flex justify-between w-full px-4 mt-2 text-text-secondary">
             {days.map((d, i) => {
               const isMax = barHeights[i] === maxBar && barHeights[i] > 0;
-              return <span key={i} className={`text-[10px] font-mono ${isMax ? 'text-accent' : ''}`}>{d}</span>;
+              return <span key={i} className={`text-[11px] font-mono ${isMax ? 'text-accent font-semibold' : ''}`}>{d}</span>;
             })}
           </div>
         </div>

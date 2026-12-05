@@ -25,7 +25,7 @@ const NAV_ITEMS = [
   { to: '/inventory', label: 'Inventario', icon: Package, roles: ['Administrador', 'Almacenista'] },
   { to: '/supplier-notes', label: 'Notas de Proveedor', icon: FileText, roles: ['Administrador', 'Almacenista'] },
   { to: '/clients', label: 'Clientes', icon: Users, roles: ['Administrador', 'Cajero'] },
-  { to: '/suppliers', label: 'Proveedores', icon: Truck, roles: ['Administrador', 'Almacenista'] },
+  { to: '/suppliers', label: 'Proveedores', icon: Truck, roles: ['Administrador'] },
   { to: '/fund', label: 'Fondo', icon: Landmark, roles: ['Administrador'] },
   { to: '/reports', label: 'Reportes', icon: BarChart3, roles: ['Administrador'] },
   { to: '/admin', label: 'Administración', icon: Settings, roles: ['Administrador'] },

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   Landmark, AlertTriangle, Users, AlertCircle,
-  Plus, MoreVertical, Pencil,
+  Plus, Pencil, Trash2,
   X,
 } from 'lucide-react';
 import api from '../../services/api';
@@ -169,7 +169,7 @@ export default function ClientsList() {
                         <td className="p-3 text-right font-mono">{fmt(c.credit_limit)}</td>
                         <td className={`p-3 text-right font-mono ${(c.current_debt || 0) > 0 ? 'text-error' : 'text-white'}`}>{fmt(c.current_debt)}</td>
                         <td className="p-3 text-center text-text-secondary">
-                          <button onClick={(e) => { e.stopPropagation(); handleDelete(c.id); }} className="hover:text-error transition-colors"><MoreVertical size={18} /></button>
+                          <button onClick={(e) => { e.stopPropagation(); handleDelete(c.id); }} aria-label={`Eliminar a ${c.first_name} ${c.last_name}`} title="Eliminar" className="p-1 hover:text-error transition-colors"><Trash2 size={18} aria-hidden="true" /></button>
                         </td>
                       </tr>
                     );
@@ -211,9 +211,11 @@ export default function ClientsList() {
               <div className="flex gap-2">
                 <button
                   onClick={() => { setEditingClient(selected); setShowForm(true); }}
+                  aria-label="Editar cliente"
+                  title="Editar cliente"
                   className="flex-1 p-2 border border-border text-text-secondary rounded flex justify-center items-center hover:border-accent hover:text-accent transition-colors"
                 >
-                  <Pencil size={18} />
+                  <Pencil size={18} aria-hidden="true" />
                 </button>
               </div>
             </div>

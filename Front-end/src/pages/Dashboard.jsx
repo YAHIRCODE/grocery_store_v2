@@ -183,8 +183,8 @@ export default function Dashboard() {
           </>)}
           <dl className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-border pt-4">
             <div><dt className="text-sm text-label">Ventas</dt><dd className="font-mono tabular-nums text-white">{fmt(totalSales7)}</dd></div>
-            <div><dt className="text-sm text-label">Costo de mercancía</dt><dd className="font-mono tabular-nums text-white">−{fmt(totalCost7)}</dd></div>
-            <div><dt className="text-sm text-label">Ganancia bruta</dt><dd className={`font-mono tabular-nums ${gross7 >= 0 ? 'text-success' : 'text-error'}`}>{fmt(gross7)} <span className="text-text-secondary text-sm">({pct(gross7, totalSales7)}%)</span></dd></div>
+            <div><dt className="text-sm text-label">Costo de mercancía</dt><dd className="font-mono tabular-nums text-white">{totalCost7 > 0 ? '−' : ''}{fmt(totalCost7)}</dd></div>
+            <div><dt className="text-sm text-label">Ganancia bruta</dt><dd className={`font-mono tabular-nums ${gross7 > 0 ? 'text-success' : gross7 < 0 ? 'text-error' : 'text-white'}`}>{fmt(gross7)} <span className="text-text-secondary text-sm">({pct(gross7, totalSales7)}%)</span></dd></div>
           </dl>
         </section>
 

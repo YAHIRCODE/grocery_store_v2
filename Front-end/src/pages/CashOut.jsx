@@ -72,7 +72,7 @@ export default function CashOut() {
     <div className="p-8 max-w-4xl mx-auto space-y-6">
       <div className="flex justify-between items-end border-b border-border pb-3">
         <div>
-          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Corte de Caja</h2>
+          <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Corte de Caja</h1>
           <p className="text-sm text-text-secondary mt-1">Gestión de flujo de efectivo y cierre de turno.</p>
         </div>
         <div className="flex items-center space-x-3">
@@ -150,7 +150,7 @@ export default function CashOut() {
               </div>
             </div>
             <div className={`text-right font-mono ${difference === 0 ? 'text-accent' : difference > 0 ? 'text-accent' : 'text-error'}`}>
-              {difference === 0 ? '$0.00' : `${difference > 0 ? '+' : ''}$${Math.abs(difference).toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
+              {difference === 0 ? fmt(0) : `${difference > 0 ? '+' : '−'}${fmt(Math.abs(difference))}`}
             </div>
           </div>
 
@@ -205,7 +205,7 @@ function OpenTurn({ initialMessage }) {
     <div className="p-8 max-w-4xl mx-auto space-y-6">
       <div className="flex justify-between items-end border-b border-border pb-3">
         <div>
-          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Corte de Caja</h2>
+          <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Corte de Caja</h1>
           <p className="text-sm text-text-secondary mt-1">Gestión de flujo de efectivo y cierre de turno.</p>
         </div>
         <span className="px-3 py-1 rounded-full bg-error/10 border border-error/20 text-error text-[12px] leading-[16px] tracking-widest uppercase font-bold">
