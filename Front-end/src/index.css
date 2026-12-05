@@ -98,14 +98,36 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Respuesta al presionar (botones que se usan con el mouse o el dedo).
+   Escala sutil y rápida con ease-out fuerte; los colores siguen con transición. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.press {
+  transition-property: transform, color, background-color, border-color, filter;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+}
+.press:active:not(:disabled) {
+  transform: scale(var(--press-scale, 0.97));
+}
+.press-wide {
+  /* En botones anchos 0.97 se ve como un salto; 0.985 se siente igual */
+  --press-scale: 0.985;
+}
+
+/* Movimiento reducido: sin escalas ni animaciones, pero los cambios de color
+   y opacidad se conservan porque ayudan a entender el estado. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .press:active:not(:disabled) {
+    transform: none;
   }
 }
 

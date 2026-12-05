@@ -319,7 +319,7 @@ export default function PointOfSale() {
 
   const onAmountKey = (e) => { if (e.key === 'Enter') { e.preventDefault(); handleFinalizeSale(); } };
 
-  const iconBtn = 'w-8 h-8 rounded flex items-center justify-center text-text-secondary hover:text-white hover:bg-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+  const iconBtn = 'w-8 h-8 rounded flex items-center justify-center text-text-secondary hover:text-white hover:bg-border press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">
@@ -390,7 +390,7 @@ export default function PointOfSale() {
           )}
           <button
             onClick={() => navigate('/sales-history')}
-            className="flex items-center gap-2 px-3 py-2 rounded text-text-secondary hover:bg-border hover:text-white transition-colors text-sm font-semibold"
+            className="flex items-center gap-2 px-3 py-2 rounded text-text-secondary hover:bg-border hover:text-white press text-sm font-semibold"
           >
             <History size={20} aria-hidden="true" /> Historial
           </button>
@@ -400,7 +400,7 @@ export default function PointOfSale() {
       {shift === null && (
         <div role="alert" className="mx-4 mt-4 flex items-center justify-between gap-4 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning">
           <span className="flex items-center gap-2 font-semibold"><AlertTriangle size={18} aria-hidden="true" /> No tienes un turno de caja abierto. Ábrelo para poder cobrar.</span>
-          <button onClick={() => navigate('/cash-out')} className="shrink-0 rounded border border-warning/60 px-3 py-1.5 font-semibold hover:bg-warning/15 transition-colors">
+          <button onClick={() => navigate('/cash-out')} className="shrink-0 rounded border border-warning/60 px-3 py-1.5 font-semibold hover:bg-warning/15 press">
             Abrir turno
           </button>
         </div>
@@ -491,7 +491,7 @@ export default function PointOfSale() {
 
           <div className="flex items-center justify-between gap-3 px-4 py-2 border-t border-border text-sm min-h-11">
             {removed ? (
-              <span className="text-text-secondary">
+              <span className="text-text-secondary transition-opacity duration-200 starting:opacity-0">
                 Quitaste <span className="text-white">{removed.item.name}</span>.{' '}
                 <button onClick={undoRemove} className="font-semibold text-accent hover:underline">Deshacer</button>
               </span>
@@ -499,7 +499,7 @@ export default function PointOfSale() {
               <span className="text-text-secondary tabular-nums">{nf.format(totalItems)} {totalItems === 1 ? 'artículo' : 'artículos'}</span>
             )}
             {cart.length > 0 && (
-              <button onClick={clearCart} className="py-1 text-text-secondary hover:text-error transition-colors font-semibold">Cancelar venta</button>
+              <button onClick={clearCart} className="py-1 text-text-secondary hover:text-error press font-semibold">Cancelar venta</button>
             )}
           </div>
         </section>
@@ -571,7 +571,7 @@ export default function PointOfSale() {
                   aria-checked={paymentMethod === m.key}
                   onClick={() => setPaymentMethod(m.key)}
                   title={m.label}
-                  className={`py-2 px-1 border rounded text-xs font-semibold transition-colors flex flex-col items-center gap-1 min-w-0 ${
+                  className={`py-2 px-1 border rounded text-xs font-semibold press flex flex-col items-center gap-1 min-w-0 ${
                     paymentMethod === m.key
                       ? 'border-accent bg-accent/10 text-white'
                       : 'border-border bg-bg text-text-secondary hover:border-text-secondary hover:text-white'
@@ -592,9 +592,9 @@ export default function PointOfSale() {
                 </div>
                 {cart.length > 0 && (
                   <div className="flex gap-1.5">
-                    <button onClick={() => setCashAmount(String(subtotal))} className="flex-1 py-1.5 rounded border border-border bg-bg text-xs font-semibold text-text-secondary hover:text-white hover:border-text-secondary transition-colors">Exacto</button>
+                    <button onClick={() => setCashAmount(String(subtotal))} className="flex-1 py-1.5 rounded border border-border bg-bg text-xs font-semibold text-text-secondary hover:text-white hover:border-text-secondary press">Exacto</button>
                     {quickBills.map((b) => (
-                      <button key={b} onClick={() => setCashAmount(String(b))} className="flex-1 py-1.5 rounded border border-border bg-bg text-xs font-semibold font-mono tabular-nums text-text-secondary hover:text-white hover:border-text-secondary transition-colors">${b}</button>
+                      <button key={b} onClick={() => setCashAmount(String(b))} className="flex-1 py-1.5 rounded border border-border bg-bg text-xs font-semibold font-mono tabular-nums text-text-secondary hover:text-white hover:border-text-secondary press">${b}</button>
                     ))}
                   </div>
                 )}
@@ -694,7 +694,7 @@ export default function PointOfSale() {
             <button
               onClick={handleFinalizeSale}
               disabled={submitting || Boolean(blockReason)}
-              className="w-full h-14 bg-accent text-bg rounded-lg text-lg font-bold hover:brightness-110 transition-[filter,background-color] flex items-center justify-center gap-2 disabled:bg-border disabled:text-text-secondary disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:ring-accent"
+              className="w-full h-14 bg-accent text-bg rounded-lg text-lg font-bold hover:brightness-110 press press-wide flex items-center justify-center gap-2 disabled:bg-border disabled:text-text-secondary disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:ring-accent"
             >
               <CheckCircle size={22} aria-hidden="true" />
               {submitting ? 'Cobrando…' : paymentMethod === 'credit' ? 'Registrar crédito' : `Cobrar ${cart.length ? fmt(subtotal) : ''}`}
