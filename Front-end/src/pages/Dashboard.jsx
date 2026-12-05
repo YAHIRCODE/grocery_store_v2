@@ -23,7 +23,8 @@ function Stat({ label, value, hint }) {
 
 function Skeleton() {
   return (
-    <div className="p-8 space-y-6 animate-pulse" aria-busy="true" aria-label="Cargando resumen">
+    <div className="p-4 sm:p-8 space-y-6 animate-pulse" role="status" aria-live="polite" aria-busy="true">
+      <span className="sr-only">Cargando resumen…</span>
       <div className="h-8 w-48 rounded bg-border/60" />
       <div className="h-40 rounded-lg bg-surface border border-border" />
       <div className="grid lg:grid-cols-3 gap-4">
@@ -81,8 +82,9 @@ export default function Dashboard() {
   }
 
   const labels = data.diasLabels || [];
-  const sales7 = data.gananciasData || [];
-  const cost7 = data.gastosData || []; // costo de la mercancía vendida por día
+  // Laravel manda decimal:2 como texto; sin Number() la suma concatena
+  const sales7 = (data.gananciasData || []).map((v) => Number(v) || 0);
+  const cost7 = (data.gastosData || []).map((v) => Number(v) || 0); // costo de la mercancía vendida por día
   const salesToday = Number(data.ventasHoyTotal || 0);
   const salesYesterday = Number(sales7[sales7.length - 2] || 0);
   const tickets = Number(data.ventasHoy || 0);
@@ -129,6 +131,7 @@ export default function Dashboard() {
           <div>
             <div className="text-sm text-text-secondary">Vendiste</div>
             <div className="text-[44px] leading-[52px] font-bold text-white font-mono tabular-nums tracking-tight">{fmt(salesToday)}</div>
+            {tickets === 0 && <div className="text-sm text-text-secondary">Aún no hay ventas hoy.</div>}
             <div className="mt-1 text-sm">
               {deltaPct === null ? (
                 <span className="text-text-secondary">Ayer no hubo ventas para comparar.</span>
@@ -140,7 +143,7 @@ export default function Dashboard() {
               )}
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-6 border-t border-border pt-4 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-border pt-4 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0">
             <Stat label="Tickets" value={tickets.toLocaleString('es-MX')} />
             <Stat label="Ticket promedio" value={fmt(avgTicket)} />
             <Stat label="Ganancia bruta" value={fmt(grossToday)} hint={`${pct(grossToday, salesToday)}% de margen`} />
@@ -154,15 +157,18 @@ export default function Dashboard() {
             <h2 id="semana" className="text-sm font-semibold text-label">Ventas de los últimos 7 días</h2>
             <span className="text-sm text-text-secondary">Total <span className="font-mono tabular-nums text-white">{fmt(totalSales7)}</span></span>
           </div>
+          {totalSales7 === 0 ? (
+            <p className="mt-6 py-16 text-center text-sm text-text-secondary">Sin ventas en los últimos 7 días.</p>
+          ) : (<>
           <div className="mt-6 flex h-56 items-end gap-3" role="img" aria-label={`Ventas por día: ${labels.map((l, i) => `${l} ${fmt(sales7[i])}`).join(', ')}`}>
             {sales7.map((v, i) => {
               const isToday = i === sales7.length - 1;
               return (
                 <div key={labels[i] || i} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5 min-w-0">
-                  <span className={`text-[11px] font-mono tabular-nums whitespace-nowrap ${isToday ? 'text-white font-semibold' : 'text-text-secondary'}`}>
+                  <span className={`hidden sm:block text-[11px] font-mono tabular-nums whitespace-nowrap ${isToday ? 'text-white font-semibold' : 'text-text-secondary'}`}>
                     {v > 0 ? fmt(v).replace('.00', '') : '—'}
                   </span>
-                  <div className={`w-full rounded-t ${isToday ? 'bg-accent' : 'bg-structural'}`} style={{ height: `${Math.max((v / maxBar) * 100, v > 0 ? 2 : 0)}%` }} />
+                  <div className={`w-full rounded-t ${isToday ? 'bg-label' : 'bg-structural'}`} style={{ height: `${Math.max((v / maxBar) * 100, v > 0 ? 2 : 0)}%` }} />
                 </div>
               );
             })}
@@ -174,10 +180,11 @@ export default function Dashboard() {
               </span>
             ))}
           </div>
-          <dl className="mt-6 grid grid-cols-3 gap-6 border-t border-border pt-4">
+          </>)}
+          <dl className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-border pt-4">
             <div><dt className="text-sm text-label">Ventas</dt><dd className="font-mono tabular-nums text-white">{fmt(totalSales7)}</dd></div>
             <div><dt className="text-sm text-label">Costo de mercancía</dt><dd className="font-mono tabular-nums text-white">−{fmt(totalCost7)}</dd></div>
-            <div><dt className="text-sm text-label">Ganancia bruta</dt><dd className="font-mono tabular-nums text-success">{fmt(gross7)} <span className="text-text-secondary text-sm">({pct(gross7, totalSales7)}%)</span></dd></div>
+            <div><dt className="text-sm text-label">Ganancia bruta</dt><dd className={`font-mono tabular-nums ${gross7 >= 0 ? 'text-success' : 'text-error'}`}>{fmt(gross7)} <span className="text-text-secondary text-sm">({pct(gross7, totalSales7)}%)</span></dd></div>
           </dl>
         </section>
 
@@ -209,7 +216,7 @@ export default function Dashboard() {
       <section aria-labelledby="ultimas" className="rounded-lg border border-border bg-surface overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h2 id="ultimas" className="text-sm font-semibold text-label">Últimas ventas</h2>
-          <Link to="/sales-history" className="text-sm font-semibold text-accent hover:underline">Ver historial</Link>
+          <Link to="/sales-history" className="inline-flex min-h-6 items-center py-1 text-sm font-semibold text-accent hover:underline">Ver historial</Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -223,10 +230,10 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {transactions.map((tx) => (
-                <tr key={tx.sale_group_id} className="border-b border-border last:border-0">
+              {transactions.map((tx, i) => (
+                <tr key={tx.sale_group_id ?? `${tx.fecha}-${i}`} className="border-b border-border last:border-0">
                   <td className="px-6 py-3 font-mono tabular-nums text-text-secondary">{formatTime(tx.fecha)}</td>
-                  <td className="px-6 py-3 text-white">{tx.cliente}</td>
+                  <td className="px-6 py-3 text-white">{tx.cliente || 'Público en general'}</td>
                   <td className="px-6 py-3 text-text-secondary">{PAYMENT_LABEL[tx.payment_method] || tx.payment_method}</td>
                   <td className="px-6 py-3 text-right font-mono tabular-nums text-text-secondary">{tx.items_count}</td>
                   <td className="px-6 py-3 text-right font-mono tabular-nums text-white font-semibold">{fmt(tx.total)}</td>
