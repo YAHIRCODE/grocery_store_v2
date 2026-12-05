@@ -83,7 +83,7 @@ export default function SalesReport() {
     <div className="space-y-6">
       <div className="flex items-end justify-between">
         <div>
-          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Reporte de Ventas</h2>
+          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary">Reporte de Ventas</h2>
           <p className="text-sm text-text-secondary mt-1">Historial de ventas por ticket. {total} líneas registradas.</p>
         </div>
       </div>
@@ -94,7 +94,7 @@ export default function SalesReport() {
             <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Tickets (Página)</span>
             <ShoppingCart size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{tickets.length}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{tickets.length}</div>
           <div className="text-sm text-text-secondary mt-1">En esta página</div>
         </div>
 
@@ -103,7 +103,7 @@ export default function SalesReport() {
             <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Ingreso Página</span>
             <DollarSign size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(totalRevenue)}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{fmt(totalRevenue)}</div>
           <div className="text-sm text-text-secondary mt-1">Suma de tickets</div>
         </div>
 
@@ -112,7 +112,7 @@ export default function SalesReport() {
             <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Unidades</span>
             <Package size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{totalItems.toLocaleString()}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{totalItems.toLocaleString()}</div>
           <div className="text-sm text-text-secondary mt-1">Artículos vendidos</div>
         </div>
       </div>
@@ -151,9 +151,9 @@ export default function SalesReport() {
                       <div className="col-span-1 font-mono text-xs text-text-secondary truncate" title={ticket.sale_group_id}>
                         {ticket.sale_group_id.slice(0, 8)}…
                       </div>
-                      <div className="col-span-2 text-sm text-white truncate">{ticket.cliente}</div>
+                      <div className="col-span-2 text-sm text-text-primary truncate">{ticket.cliente}</div>
                       <div className="col-span-2 text-sm text-text-secondary truncate">{ticket.empleado}</div>
-                      <div className="col-span-1 text-center font-mono text-sm text-white">{ticket.items}</div>
+                      <div className="col-span-1 text-center font-mono text-sm text-text-primary">{ticket.items}</div>
                       <div className="col-span-2 text-right font-mono text-sm text-accent font-bold">{fmt(ticket.total)}</div>
                       <div className="col-span-2 text-center">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${PAYMENT_STYLE[ticket.payment_method] || ''}`}>
@@ -173,10 +173,10 @@ export default function SalesReport() {
                         </div>
                         {ticket.lines.map((line) => (
                           <div key={line.id} className="grid grid-cols-6 gap-2 text-sm py-1 px-2 border-t border-border/30">
-                            <div className="col-span-3 text-white truncate">{line.product?.name || 'N/A'}</div>
+                            <div className="col-span-3 text-text-primary truncate">{line.product?.name || 'N/A'}</div>
                             <div className="col-span-1 text-center text-text-secondary font-mono">{line.quantity}</div>
                             <div className="col-span-1 text-right text-text-secondary font-mono">{fmt(line.unit_price)}</div>
-                            <div className="col-span-1 text-right text-white font-mono">{fmt(line.total_price)}</div>
+                            <div className="col-span-1 text-right text-text-primary font-mono">{fmt(line.total_price)}</div>
                           </div>
                         ))}
                       </div>
@@ -196,14 +196,14 @@ export default function SalesReport() {
                 <button
                   onClick={() => fetchSales(page - 1)}
                   disabled={page <= 1}
-                  className="p-2 rounded bg-surface border border-border text-text-secondary hover:text-white hover:border-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="p-2 rounded bg-surface border border-border text-text-secondary hover:text-text-primary hover:border-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <ChevronLeft size={18} />
                 </button>
                 <button
                   onClick={() => fetchSales(page + 1)}
                   disabled={page >= lastPage}
-                  className="p-2 rounded bg-surface border border-border text-text-secondary hover:text-white hover:border-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="p-2 rounded bg-surface border border-border text-text-secondary hover:text-text-primary hover:border-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   <ChevronRight size={18} />
                 </button>

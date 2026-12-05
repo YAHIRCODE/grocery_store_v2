@@ -23,7 +23,7 @@ const round2 = (n) => Math.round(n * 100) / 100;
 
 const fieldLabel = 'text-xs font-semibold text-label';
 const moneyInput =
-  'w-full bg-surface border border-border rounded pl-7 pr-3 py-2 text-base font-mono tabular-nums text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent';
+  'w-full bg-surface border border-border rounded pl-7 pr-3 py-2 text-base font-mono tabular-nums text-text-primary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent';
 
 const nf = new Intl.NumberFormat('es-MX');
 
@@ -319,7 +319,7 @@ export default function PointOfSale() {
 
   const onAmountKey = (e) => { if (e.key === 'Enter') { e.preventDefault(); handleFinalizeSale(); } };
 
-  const iconBtn = 'w-8 h-8 rounded flex items-center justify-center text-text-secondary hover:text-white hover:bg-border press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+  const iconBtn = 'w-8 h-8 rounded flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-border press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">
@@ -334,7 +334,7 @@ export default function PointOfSale() {
             aria-expanded={searchResults.length > 0}
             aria-controls="pos-search-results"
             aria-label="Escanear código de barras o buscar producto"
-            className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-2.5 text-base text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors placeholder:text-text-secondary"
+            className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-2.5 text-base text-text-primary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors placeholder:text-text-secondary"
             placeholder="Escanea o busca un producto  ·  3*código para varias piezas"
             type="text"
             value={searchQuery}
@@ -361,7 +361,7 @@ export default function PointOfSale() {
                     className={`w-full flex items-center justify-between gap-4 px-4 py-2.5 text-left transition-colors ${i === highlight ? 'bg-border/60' : 'hover:bg-border/40'}`}
                   >
                     <div className="min-w-0">
-                      <div className="text-sm text-white font-semibold truncate">{p.name}</div>
+                      <div className="text-sm text-text-primary font-semibold truncate">{p.name}</div>
                       <div className="text-xs text-text-secondary flex gap-3">
                         {p.barcode && <span className="font-mono">{p.barcode}</span>}
                         {!weightUnit && (
@@ -371,7 +371,7 @@ export default function PointOfSale() {
                         )}
                       </div>
                     </div>
-                    <span className="font-mono text-white text-sm tabular-nums whitespace-nowrap shrink-0">
+                    <span className="font-mono text-text-primary text-sm tabular-nums whitespace-nowrap shrink-0">
                       {parsedQuery.qty > 1 && <span className="text-text-secondary">{parsedQuery.qty} × </span>}
                       {weightUnit ? `${fmt(weightUnit.unit_price)}/kg` : fmt(p.price)}
                     </span>
@@ -390,7 +390,7 @@ export default function PointOfSale() {
           )}
           <button
             onClick={() => navigate('/sales-history')}
-            className="flex items-center gap-2 px-3 py-2 rounded text-text-secondary hover:bg-border hover:text-white press text-sm font-semibold"
+            className="flex items-center gap-2 px-3 py-2 rounded text-text-secondary hover:bg-border hover:text-text-primary press text-sm font-semibold"
           >
             <History size={20} aria-hidden="true" /> Historial
           </button>
@@ -424,7 +424,7 @@ export default function PointOfSale() {
                 className={`grid grid-cols-[minmax(7rem,1fr)_6.5rem_8rem_2rem] xl:grid-cols-[minmax(10rem,1fr)_7rem_7.5rem_8rem_2rem] gap-2 xl:gap-3 px-4 py-2.5 border-b border-border items-center transition-colors ${item.lineId === lastLineId ? 'bg-accent/5' : 'hover:bg-surface'}`}
               >
                 <div className="min-w-0">
-                  <div className="text-sm text-white font-semibold line-clamp-2">{item.name}</div>
+                  <div className="text-sm text-text-primary font-semibold line-clamp-2">{item.name}</div>
                   <div className="text-xs text-text-secondary truncate">
                     <span className="xl:hidden font-mono tabular-nums">{item.unitType === 'weight' ? `${fmt(item.pricePerKg)}/kg` : fmt(item.price)}{item.barcode && ' · '}</span>
                     {item.barcode && <span className="font-mono">{item.barcode}</span>}
@@ -447,7 +447,7 @@ export default function PointOfSale() {
                       value={item.grams}
                       onChange={(e) => updateGrams(item.lineId, e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') focusSearch(); }}
-                      className="w-20 bg-surface border border-border rounded px-2 py-1 text-center font-mono tabular-nums text-white text-sm focus:outline-none focus:border-accent"
+                      className="w-20 bg-surface border border-border rounded px-2 py-1 text-center font-mono tabular-nums text-text-primary text-sm focus:outline-none focus:border-accent"
                     />
                     <span className="text-xs text-text-secondary">g</span>
                   </label>
@@ -465,7 +465,7 @@ export default function PointOfSale() {
                       onChange={(e) => setQty(item.lineId, parseInt(e.target.value, 10))}
                       onFocus={(e) => e.target.select()}
                       onKeyDown={(e) => { if (e.key === 'Enter') focusSearch(); }}
-                      className="w-10 h-7 bg-transparent text-center font-mono tabular-nums text-white text-sm rounded focus:outline-none focus:ring-1 focus:ring-accent [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-10 h-7 bg-transparent text-center font-mono tabular-nums text-text-primary text-sm rounded focus:outline-none focus:ring-1 focus:ring-accent [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                     />
                     <button onClick={() => setQty(item.lineId, item.qty + 1)} aria-label={`Agregar una pieza de ${item.name}`} className={iconBtn}>
                       <Plus size={16} />
@@ -475,7 +475,7 @@ export default function PointOfSale() {
                 <div className="text-right font-mono tabular-nums text-sm text-text-secondary hidden xl:block whitespace-nowrap">
                   {item.unitType === 'weight' ? `${fmt(item.pricePerKg)}/kg` : fmt(item.price)}
                 </div>
-                <div className="text-right font-mono tabular-nums text-white whitespace-nowrap">{fmt(lineTotal(item))}</div>
+                <div className="text-right font-mono tabular-nums text-text-primary whitespace-nowrap">{fmt(lineTotal(item))}</div>
                 <button onClick={() => removeItem(item.lineId)} aria-label={`Quitar ${item.name} del carrito`} className={`${iconBtn} hover:text-error hover:bg-error/10`}>
                   <Trash2 size={16} />
                 </button>
@@ -483,7 +483,7 @@ export default function PointOfSale() {
             ))}
             {cart.length === 0 && (
               <div className="flex flex-col items-center justify-center h-full gap-1 text-center px-6">
-                <p className="text-white font-semibold">El carrito está vacío</p>
+                <p className="text-text-primary font-semibold">El carrito está vacío</p>
                 <p className="text-sm text-text-secondary">Escanea un código o escribe el nombre del producto y presiona Enter.</p>
               </div>
             )}
@@ -492,7 +492,7 @@ export default function PointOfSale() {
           <div className="flex items-center justify-between gap-3 px-4 py-2 border-t border-border text-sm min-h-11">
             {removed ? (
               <span className="text-text-secondary transition-opacity duration-200 starting:opacity-0">
-                Quitaste <span className="text-white">{removed.item.name}</span>.{' '}
+                Quitaste <span className="text-text-primary">{removed.item.name}</span>.{' '}
                 <button onClick={undoRemove} className="font-semibold text-accent hover:underline">Deshacer</button>
               </span>
             ) : (
@@ -511,7 +511,7 @@ export default function PointOfSale() {
               <button
                 onClick={() => setShowClientPicker((v) => !v)}
                 aria-expanded={showClientPicker}
-                className="py-1 text-sm text-white hover:text-accent transition-colors text-left truncate flex-1"
+                className="py-1 text-sm text-text-primary hover:text-accent transition-colors text-left truncate flex-1"
               >
                 {clientName} <span className="text-text-secondary">· cambiar</span>
               </button>
@@ -529,7 +529,7 @@ export default function PointOfSale() {
                   <input
                     autoFocus
                     aria-label="Buscar cliente"
-                    className="w-full bg-bg border border-border rounded pl-7 pr-3 py-1.5 text-sm text-white focus:outline-none focus:border-accent"
+                    className="w-full bg-bg border border-border rounded pl-7 pr-3 py-1.5 text-sm text-text-primary focus:outline-none focus:border-accent"
                     placeholder="Nombre o teléfono"
                     value={clientSearch}
                     onChange={(e) => setClientSearch(e.target.value)}
@@ -543,7 +543,7 @@ export default function PointOfSale() {
                     <button
                       key={c.id}
                       onClick={() => selectClient(c)}
-                      className={`w-full px-3 py-2 text-sm text-left hover:bg-border/50 transition-colors ${c.id === clientId ? 'bg-accent/10 text-white' : 'text-white'}`}
+                      className={`w-full px-3 py-2 text-sm text-left hover:bg-border/50 transition-colors ${c.id === clientId ? 'bg-accent/10 text-text-primary' : 'text-text-primary'}`}
                     >
                       <div>{c.first_name} {c.last_name}</div>
                       {c.phone && <div className="text-xs text-text-secondary font-mono">{c.phone}</div>}
@@ -558,7 +558,7 @@ export default function PointOfSale() {
           <div className="px-4 py-4 border-b border-border">
             <div className="flex flex-wrap justify-between items-baseline gap-x-3">
               <span className="text-sm font-semibold text-label whitespace-nowrap">Total a pagar</span>
-              <span className="ml-auto text-[34px] leading-[40px] tracking-tight font-bold text-white font-mono tabular-nums whitespace-nowrap">{fmt(subtotal)}</span>
+              <span className="ml-auto text-[34px] leading-[40px] tracking-tight font-bold text-text-primary font-mono tabular-nums whitespace-nowrap">{fmt(subtotal)}</span>
             </div>
           </div>
 
@@ -573,8 +573,8 @@ export default function PointOfSale() {
                   title={m.label}
                   className={`py-2 px-1 border rounded text-xs font-semibold press flex flex-col items-center gap-1 min-w-0 ${
                     paymentMethod === m.key
-                      ? 'border-accent bg-accent/10 text-white'
-                      : 'border-border bg-bg text-text-secondary hover:border-text-secondary hover:text-white'
+                      ? 'border-accent bg-accent/10 text-text-primary'
+                      : 'border-border bg-bg text-text-secondary hover:border-text-secondary hover:text-text-primary'
                   }`}
                 >
                   <m.icon size={18} className={paymentMethod === m.key ? 'text-accent' : ''} aria-hidden="true" />
@@ -592,9 +592,9 @@ export default function PointOfSale() {
                 </div>
                 {cart.length > 0 && (
                   <div className="flex gap-1.5">
-                    <button onClick={() => setCashAmount(String(subtotal))} className="flex-1 py-1.5 rounded border border-border bg-bg text-xs font-semibold text-text-secondary hover:text-white hover:border-text-secondary press">Exacto</button>
+                    <button onClick={() => setCashAmount(String(subtotal))} className="flex-1 py-1.5 rounded border border-border bg-bg text-xs font-semibold text-text-secondary hover:text-text-primary hover:border-text-secondary press">Exacto</button>
                     {quickBills.map((b) => (
-                      <button key={b} onClick={() => setCashAmount(String(b))} className="flex-1 py-1.5 rounded border border-border bg-bg text-xs font-semibold font-mono tabular-nums text-text-secondary hover:text-white hover:border-text-secondary press">${b}</button>
+                      <button key={b} onClick={() => setCashAmount(String(b))} className="flex-1 py-1.5 rounded border border-border bg-bg text-xs font-semibold font-mono tabular-nums text-text-secondary hover:text-text-primary hover:border-text-secondary press">${b}</button>
                     ))}
                   </div>
                 )}
@@ -616,9 +616,9 @@ export default function PointOfSale() {
 
             {paymentMethod === 'card' && (
               <div className="flex flex-col gap-2">
-                <p className="text-sm text-text-secondary">Cobra <span className="text-white font-semibold font-mono">{fmt(subtotal)}</span> en la terminal.</p>
+                <p className="text-sm text-text-secondary">Cobra <span className="text-text-primary font-semibold font-mono">{fmt(subtotal)}</span> en la terminal.</p>
                 <label htmlFor="pos-card-ref" className={fieldLabel}>Folio del voucher (opcional)</label>
-                <input id="pos-card-ref" className="w-full bg-surface border border-border rounded px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-accent" placeholder="Ej. 123456" type="text" maxLength={50} value={cardRef} onChange={(e) => setCardRef(e.target.value)} onKeyDown={onAmountKey} />
+                <input id="pos-card-ref" className="w-full bg-surface border border-border rounded px-3 py-2 text-sm font-mono text-text-primary focus:outline-none focus:border-accent" placeholder="Ej. 123456" type="text" maxLength={50} value={cardRef} onChange={(e) => setCardRef(e.target.value)} onKeyDown={onAmountKey} />
               </div>
             )}
 
@@ -664,7 +664,7 @@ export default function PointOfSale() {
                 <input
                   id="pos-due"
                   type="date"
-                  className="w-full bg-surface border border-border rounded px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-accent [color-scheme:dark]"
+                  className="w-full bg-surface border border-border rounded px-3 py-2 text-sm font-mono text-text-primary focus:outline-none focus:border-accent [color-scheme:dark]"
                   value={dueDate || defaultDue}
                   onChange={(e) => setDueDate(e.target.value)}
                   min={todayStr}

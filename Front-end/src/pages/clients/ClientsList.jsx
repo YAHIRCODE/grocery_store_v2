@@ -111,7 +111,7 @@ export default function ClientsList() {
             <Users size={20} className="text-text-secondary" />
           </div>
           <div>
-            <div className="text-[32px] leading-[40px] tracking-tight font-bold text-white font-mono">{clients.length}</div>
+            <div className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary font-mono">{clients.length}</div>
           </div>
         </div>
       </div>
@@ -120,7 +120,7 @@ export default function ClientsList() {
         <div className="xl:col-span-2 flex flex-col gap-4">
           <div className="bg-surface border border-border rounded-lg flex flex-col h-full min-h-[500px]">
             <div className="p-4 border-b border-border flex justify-between items-center bg-bg rounded-t-lg">
-              <h3 className="text-[20px] leading-[28px] font-semibold text-white">Directorio de Clientes</h3>
+              <h3 className="text-[20px] leading-[28px] font-semibold text-text-primary">Directorio de Clientes</h3>
               <div className="flex gap-3">
                 <button
                   onClick={() => { setEditingClient(null); setShowForm(true); }}
@@ -158,7 +158,7 @@ export default function ClientsList() {
                         }`}
                       >
                         <td className="p-3">
-                          <div className={`font-semibold ${selected?.id === c.id ? 'text-accent' : 'text-white'}`}>{fullName}</div>
+                          <div className={`font-semibold ${selected?.id === c.id ? 'text-accent' : 'text-text-primary'}`}>{fullName}</div>
                           <div className="text-xs text-text-secondary font-mono mt-0.5">ID: {c.id}</div>
                         </td>
                         <td className="p-3">
@@ -167,7 +167,7 @@ export default function ClientsList() {
                           </span>
                         </td>
                         <td className="p-3 text-right font-mono">{fmt(c.credit_limit)}</td>
-                        <td className={`p-3 text-right font-mono ${(c.current_debt || 0) > 0 ? 'text-error' : 'text-white'}`}>{fmt(c.current_debt)}</td>
+                        <td className={`p-3 text-right font-mono ${(c.current_debt || 0) > 0 ? 'text-error' : 'text-text-primary'}`}>{fmt(c.current_debt)}</td>
                         <td className="p-3 text-center text-text-secondary">
                           <button onClick={(e) => { e.stopPropagation(); handleDelete(c.id); }} aria-label={`Eliminar a ${c.first_name} ${c.last_name}`} title="Eliminar" className="p-1 hover:text-error transition-colors"><Trash2 size={18} aria-hidden="true" /></button>
                         </td>
@@ -200,7 +200,7 @@ export default function ClientsList() {
               <div className="grid grid-cols-2 gap-4 mb-4">
                 <div className="bg-bg p-3 rounded border border-border">
                   <p className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary mb-1">Límite de Crédito</p>
-                  <p className="text-[20px] leading-[28px] font-semibold text-white font-mono">{fmt(selected.credit_limit)}</p>
+                  <p className="text-[20px] leading-[28px] font-semibold text-text-primary font-mono">{fmt(selected.credit_limit)}</p>
                 </div>
                 <div className="bg-bg p-3 rounded border border-border">
                   <p className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary mb-1">Saldo Pendiente</p>
@@ -271,35 +271,35 @@ function ClientForm({ client, onClose, onSaved }) {
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="absolute inset-y-0 right-0 w-full max-w-lg bg-surface border-l border-border shadow-xl flex flex-col">
         <div className="p-6 border-b border-border flex justify-between items-center">
-          <h2 className="text-[24px] leading-[32px] font-semibold text-white">{client ? 'Editar' : 'Nuevo'} Cliente</h2>
-          <button onClick={onClose} className="p-2 text-text-secondary hover:text-white transition-colors"><X size={20} /></button>
+          <h2 className="text-[24px] leading-[32px] font-semibold text-text-primary">{client ? 'Editar' : 'Nuevo'} Cliente</h2>
+          <button onClick={onClose} className="p-2 text-text-secondary hover:text-text-primary transition-colors"><X size={20} /></button>
         </div>
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Nombre</label>
-              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" value={form.first_name} onChange={(e) => handleChange('first_name', e.target.value)} required />
+              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none" value={form.first_name} onChange={(e) => handleChange('first_name', e.target.value)} required />
             </div>
             <div>
               <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Apellido</label>
-              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" value={form.last_name} onChange={(e) => handleChange('last_name', e.target.value)} required />
+              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none" value={form.last_name} onChange={(e) => handleChange('last_name', e.target.value)} required />
             </div>
           </div>
           <div>
             <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Email</label>
-            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" type="email" value={form.email} onChange={(e) => handleChange('email', e.target.value)} required />
+            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none" type="email" value={form.email} onChange={(e) => handleChange('email', e.target.value)} required />
           </div>
           <div>
             <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Teléfono</label>
-            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" value={form.phone} onChange={(e) => handleChange('phone', e.target.value)} required />
+            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none" value={form.phone} onChange={(e) => handleChange('phone', e.target.value)} required />
           </div>
           <div>
             <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Límite de Crédito</label>
-            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" type="number" step="0.01" value={form.credit_limit} onChange={(e) => handleChange('credit_limit', e.target.value)} />
+            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary font-mono focus:border-accent outline-none" type="number" step="0.01" value={form.credit_limit} onChange={(e) => handleChange('credit_limit', e.target.value)} />
           </div>
           {error && <div className="text-sm text-error">{error}</div>}
           <div className="flex gap-3 mt-4">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 bg-surface border border-border text-white font-semibold rounded hover:bg-border/50 transition-colors">Cancelar</button>
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 bg-surface border border-border text-text-primary font-semibold rounded hover:bg-border/50 transition-colors">Cancelar</button>
             <button type="submit" disabled={saving} className="flex-1 py-2.5 bg-accent text-bg font-semibold rounded hover:opacity-90 transition-colors disabled:opacity-50">{saving ? 'Guardando...' : 'Guardar'}</button>
           </div>
         </form>

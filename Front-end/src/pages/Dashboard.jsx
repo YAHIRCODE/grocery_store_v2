@@ -15,7 +15,7 @@ function Stat({ label, value, hint }) {
   return (
     <div className="min-w-0">
       <div className="text-sm text-label">{label}</div>
-      <div className="mt-1 text-2xl font-semibold text-white font-mono tabular-nums truncate">{value}</div>
+      <div className="mt-1 text-2xl font-semibold text-text-primary font-mono tabular-nums truncate">{value}</div>
       {hint && <div className="mt-0.5 text-xs text-text-secondary">{hint}</div>}
     </div>
   );
@@ -61,7 +61,7 @@ export default function Dashboard() {
     return (
       <div className="p-8">
         <div role="alert" className="max-w-lg rounded-lg border border-border bg-surface p-6">
-          <h1 className="text-lg font-semibold text-white">
+          <h1 className="text-lg font-semibold text-text-primary">
             {error.forbidden ? 'Tu usuario no puede ver el resumen' : 'No se pudo cargar el resumen'}
           </h1>
           <p className="mt-2 text-sm text-text-secondary">
@@ -108,7 +108,7 @@ export default function Dashboard() {
     <div className="p-8 space-y-6 max-w-[1400px]">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] leading-9 font-bold text-white tracking-tight">Resumen</h1>
+          <h1 className="text-[28px] leading-9 font-bold text-text-primary tracking-tight">Resumen</h1>
           <p className="text-sm text-text-secondary first-letter:uppercase">
             {longDate.format(new Date())}
             {updatedAt && <> · Actualizado a las {formatTime(updatedAt.toISOString())}</>}
@@ -117,7 +117,7 @@ export default function Dashboard() {
         <button
           onClick={load}
           disabled={loading}
-          className="flex items-center gap-2 rounded border border-border px-3 py-2 text-sm font-semibold text-text-secondary hover:text-white hover:border-text-secondary transition-colors disabled:opacity-60"
+          className="flex items-center gap-2 rounded border border-border px-3 py-2 text-sm font-semibold text-text-secondary hover:text-text-primary hover:border-text-secondary transition-colors disabled:opacity-60"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} aria-hidden="true" /> Actualizar
         </button>
@@ -130,7 +130,7 @@ export default function Dashboard() {
         <div className="mt-2 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)] lg:items-end">
           <div>
             <div className="text-sm text-text-secondary">Vendiste</div>
-            <div className="text-[44px] leading-[52px] font-bold text-white font-mono tabular-nums tracking-tight">{fmt(salesToday)}</div>
+            <div className="text-[44px] leading-[52px] font-bold text-text-primary font-mono tabular-nums tracking-tight">{fmt(salesToday)}</div>
             {tickets === 0 && <div className="text-sm text-text-secondary">Aún no hay ventas hoy.</div>}
             <div className="mt-1 text-sm">
               {deltaPct === null ? (
@@ -155,7 +155,7 @@ export default function Dashboard() {
         <section aria-labelledby="semana" className="lg:col-span-2 rounded-lg border border-border bg-surface p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="semana" className="text-sm font-semibold text-label">Ventas de los últimos 7 días</h2>
-            <span className="text-sm text-text-secondary">Total <span className="font-mono tabular-nums text-white">{fmt(totalSales7)}</span></span>
+            <span className="text-sm text-text-secondary">Total <span className="font-mono tabular-nums text-text-primary">{fmt(totalSales7)}</span></span>
           </div>
           {totalSales7 === 0 ? (
             <p className="mt-6 py-16 text-center text-sm text-text-secondary">Sin ventas en los últimos 7 días.</p>
@@ -165,7 +165,7 @@ export default function Dashboard() {
               const isToday = i === sales7.length - 1;
               return (
                 <div key={labels[i] || i} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5 min-w-0">
-                  <span className={`hidden sm:block text-[11px] font-mono tabular-nums whitespace-nowrap ${isToday ? 'text-white font-semibold' : 'text-text-secondary'}`}>
+                  <span className={`hidden sm:block text-[11px] font-mono tabular-nums whitespace-nowrap ${isToday ? 'text-text-primary font-semibold' : 'text-text-secondary'}`}>
                     {v > 0 ? fmt(v).replace('.00', '') : '—'}
                   </span>
                   <div className={`w-full rounded-t ${isToday ? 'bg-label' : 'bg-structural'}`} style={{ height: `${Math.max((v / maxBar) * 100, v > 0 ? 2 : 0)}%` }} />
@@ -175,16 +175,16 @@ export default function Dashboard() {
           </div>
           <div className="mt-2 flex gap-3 border-t border-border pt-2">
             {labels.map((l, i) => (
-              <span key={l} className={`flex-1 text-center text-xs ${i === labels.length - 1 ? 'text-white font-semibold' : 'text-text-secondary'}`}>
+              <span key={l} className={`flex-1 text-center text-xs ${i === labels.length - 1 ? 'text-text-primary font-semibold' : 'text-text-secondary'}`}>
                 {i === labels.length - 1 ? 'Hoy' : l}
               </span>
             ))}
           </div>
           </>)}
           <dl className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-border pt-4">
-            <div><dt className="text-sm text-label">Ventas</dt><dd className="font-mono tabular-nums text-white">{fmt(totalSales7)}</dd></div>
-            <div><dt className="text-sm text-label">Costo de mercancía</dt><dd className="font-mono tabular-nums text-white">{totalCost7 > 0 ? '−' : ''}{fmt(totalCost7)}</dd></div>
-            <div><dt className="text-sm text-label">Ganancia bruta</dt><dd className={`font-mono tabular-nums ${gross7 > 0 ? 'text-success' : gross7 < 0 ? 'text-error' : 'text-white'}`}>{fmt(gross7)} <span className="text-text-secondary text-sm">({pct(gross7, totalSales7)}%)</span></dd></div>
+            <div><dt className="text-sm text-label">Ventas</dt><dd className="font-mono tabular-nums text-text-primary">{fmt(totalSales7)}</dd></div>
+            <div><dt className="text-sm text-label">Costo de mercancía</dt><dd className="font-mono tabular-nums text-text-primary">{totalCost7 > 0 ? '−' : ''}{fmt(totalCost7)}</dd></div>
+            <div><dt className="text-sm text-label">Ganancia bruta</dt><dd className={`font-mono tabular-nums ${gross7 > 0 ? 'text-success' : gross7 < 0 ? 'text-error' : 'text-text-primary'}`}>{fmt(gross7)} <span className="text-text-secondary text-sm">({pct(gross7, totalSales7)}%)</span></dd></div>
           </dl>
         </section>
 
@@ -194,19 +194,19 @@ export default function Dashboard() {
             <li>
               <Link to="/inventory?stock=low" className="group flex items-center justify-between gap-4 py-4">
                 <div>
-                  <div className={`text-2xl font-semibold font-mono tabular-nums ${lowStock > 0 ? 'text-warning' : 'text-white'}`}>{lowStock}</div>
+                  <div className={`text-2xl font-semibold font-mono tabular-nums ${lowStock > 0 ? 'text-warning' : 'text-text-primary'}`}>{lowStock}</div>
                   <div className="text-sm text-text-secondary">{lowStock === 1 ? 'producto por resurtir' : 'productos por resurtir'}</div>
                 </div>
-                <ArrowRight size={18} className="text-text-secondary group-hover:text-white transition-colors" aria-hidden="true" />
+                <ArrowRight size={18} className="text-text-secondary group-hover:text-text-primary transition-colors" aria-hidden="true" />
               </Link>
             </li>
             <li>
               <Link to="/clients/debts" className="group flex items-center justify-between gap-4 py-4">
                 <div>
-                  <div className="text-2xl font-semibold font-mono tabular-nums text-white">{fmt(owed)}</div>
+                  <div className="text-2xl font-semibold font-mono tabular-nums text-text-primary">{fmt(owed)}</div>
                   <div className="text-sm text-text-secondary">te deben por fiado</div>
                 </div>
-                <ArrowRight size={18} className="text-text-secondary group-hover:text-white transition-colors" aria-hidden="true" />
+                <ArrowRight size={18} className="text-text-secondary group-hover:text-text-primary transition-colors" aria-hidden="true" />
               </Link>
             </li>
           </ul>
@@ -233,10 +233,10 @@ export default function Dashboard() {
               {transactions.map((tx, i) => (
                 <tr key={tx.sale_group_id ?? `${tx.fecha}-${i}`} className="border-b border-border last:border-0">
                   <td className="px-6 py-3 font-mono tabular-nums text-text-secondary">{formatTime(tx.fecha)}</td>
-                  <td className="px-6 py-3 text-white">{tx.cliente || 'Público en general'}</td>
+                  <td className="px-6 py-3 text-text-primary">{tx.cliente || 'Público en general'}</td>
                   <td className="px-6 py-3 text-text-secondary">{PAYMENT_LABEL[tx.payment_method] || tx.payment_method}</td>
                   <td className="px-6 py-3 text-right font-mono tabular-nums text-text-secondary">{tx.items_count}</td>
-                  <td className="px-6 py-3 text-right font-mono tabular-nums text-white font-semibold">{fmt(tx.total)}</td>
+                  <td className="px-6 py-3 text-right font-mono tabular-nums text-text-primary font-semibold">{fmt(tx.total)}</td>
                 </tr>
               ))}
               {transactions.length === 0 && (

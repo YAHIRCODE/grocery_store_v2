@@ -53,13 +53,13 @@ export default function ClientDebts() {
     <div className="space-y-6">
       <div className="flex items-end justify-between">
         <div>
-          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Deudas de Clientes</h2>
+          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary">Deudas de Clientes</h2>
           <p className="text-sm text-text-secondary mt-1">Historial de créditos, pagos y seguimiento de saldos.</p>
         </div>
         <div className="relative">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
-            className="bg-bg border border-border rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary w-64"
+            className="bg-bg border border-border rounded-lg pl-9 pr-4 py-2 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary w-64"
             placeholder="Buscar cliente, ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -73,7 +73,7 @@ export default function ClientDebts() {
             <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Pendiente</span>
             <Clock size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(totalPending)}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{fmt(totalPending)}</div>
           <div className="text-sm text-text-secondary mt-1">{debts.filter((d) => d.status === 'pending').length} deudas</div>
         </div>
 
@@ -100,7 +100,7 @@ export default function ClientDebts() {
             <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Total Deudas</span>
             <DollarSign size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{debts.length}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{debts.length}</div>
           <div className="text-sm text-text-secondary mt-1">Deudas registradas</div>
         </div>
       </div>
@@ -117,8 +117,8 @@ export default function ClientDebts() {
             onClick={() => setFilter(f.key)}
             className={`px-4 py-1.5 rounded text-[12px] leading-[16px] tracking-widest uppercase font-bold transition-colors ${
               filter === f.key
-                ? 'bg-structural/30 text-white shadow-sm'
-                : 'text-text-secondary hover:text-white'
+                ? 'bg-structural/30 text-text-primary shadow-sm'
+                : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             {f.label}
@@ -166,7 +166,7 @@ export default function ClientDebts() {
                 >
                   <div className="grid grid-cols-12 gap-4 items-center">
                     <div className="col-span-3">
-                      <div className="text-sm text-white font-medium truncate">{clientName}</div>
+                      <div className="text-sm text-text-primary font-medium truncate">{clientName}</div>
                       <div className="text-xs text-text-secondary font-mono">Deuda #{d.id}</div>
                     </div>
                     <div className="col-span-2">
@@ -277,17 +277,17 @@ function PayModal({ debt, onClose, onPaid }) {
       <div className="relative bg-bg border border-border rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
         <div className="px-6 py-4 border-b border-border flex justify-between items-center">
           <div>
-            <h3 className="text-[24px] leading-[32px] font-semibold text-white">Registrar Pago</h3>
+            <h3 className="text-[24px] leading-[32px] font-semibold text-text-primary">Registrar Pago</h3>
             <p className="text-sm text-text-secondary mt-1">{clientName} — Deuda #{debt.id}</p>
           </div>
-          <button onClick={onClose} className="text-text-secondary hover:text-white transition-colors"><X size={24} /></button>
+          <button onClick={onClose} className="text-text-secondary hover:text-text-primary transition-colors"><X size={24} /></button>
         </div>
 
         <form onSubmit={handlePay} className="p-6 space-y-5">
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-surface border border-border rounded-lg p-4">
               <div className="text-[11px] leading-[14px] tracking-widest uppercase font-bold text-text-secondary mb-1">Original</div>
-              <div className="font-mono text-xl text-white">{fmt(original)}</div>
+              <div className="font-mono text-xl text-text-primary">{fmt(original)}</div>
             </div>
             <div className="bg-surface border border-border rounded-lg p-4">
               <div className="text-[11px] leading-[14px] tracking-widest uppercase font-bold text-text-secondary mb-1">Pendiente</div>
@@ -310,7 +310,7 @@ function PayModal({ debt, onClose, onPaid }) {
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary font-mono text-lg">$</span>
               <input
-                className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-4 text-2xl font-mono text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
+                className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-4 text-2xl font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
                 type="number"
                 step="0.01"
                 min="0.01"
@@ -334,7 +334,7 @@ function PayModal({ debt, onClose, onPaid }) {
               <div className="text-[11px] tracking-widest uppercase font-bold text-text-secondary mb-2">Vista Previa</div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-text-secondary">Saldo después del pago:</span>
-                <span className={`font-mono text-lg font-bold ${newBalance <= 0 ? 'text-success' : 'text-white'}`}>
+                <span className={`font-mono text-lg font-bold ${newBalance <= 0 ? 'text-success' : 'text-text-primary'}`}>
                   {fmt(Math.max(newBalance, 0))}
                 </span>
               </div>
@@ -357,7 +357,7 @@ function PayModal({ debt, onClose, onPaid }) {
           )}
 
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded border border-border text-text-secondary hover:text-white hover:border-text-secondary transition-colors text-[12px] leading-[16px] tracking-widest uppercase font-bold">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded border border-border text-text-secondary hover:text-text-primary hover:border-text-secondary transition-colors text-[12px] leading-[16px] tracking-widest uppercase font-bold">
               Cancelar
             </button>
             <button

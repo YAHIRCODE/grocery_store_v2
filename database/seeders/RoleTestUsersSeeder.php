@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Employee;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -20,8 +21,8 @@ class RoleTestUsersSeeder extends Seeder
     public function run(): void
     {
         $accounts = [
-            ['email' => 'admin.prueba@example.test', 'name' => 'Admin Prueba', 'role' => 'Administrador'],
-            ['email' => 'almacen.prueba@example.test', 'name' => 'Almacén Prueba', 'role' => 'Almacenista'],
+            ['email' => 'admin.prueba@example.test', 'name' => 'Admin Prueba', 'role' => 'Administrador', 'payroll' => 'PRUEBA-ADM'],
+            ['email' => 'almacen.prueba@example.test', 'name' => 'Almacén Prueba', 'role' => 'Almacenista', 'payroll' => 'PRUEBA-ALM'],
         ];
 
         foreach ($accounts as $a) {
@@ -30,9 +31,17 @@ class RoleTestUsersSeeder extends Seeder
                 $this->command?->warn("No existe el rol {$a['role']}; se omite {$a['email']}.");
                 continue;
             }
-            User::firstOrCreate(
+            $user = User::firstOrCreate(
                 ['email' => $a['email']],
                 ['name' => $a['name'], 'password' => Hash::make('password'), 'role_id' => $roleId, 'is_active' => true],
+            );
+
+            // Notas de proveedor, ventas y cortes se firman con el empleado del usuario:
+            // sin este registro la API responde "Empleado no encontrado".
+            [$first, $last] = explode(' ', $a['name'], 2);
+            Employee::firstOrCreate(
+                ['user_id' => $user->id],
+                ['first_name' => $first, 'last_name' => $last, 'email' => $a['email'], 'payroll_id' => $a['payroll'], 'hourly_rate' => 0, 'is_active' => true],
             );
         }
     }

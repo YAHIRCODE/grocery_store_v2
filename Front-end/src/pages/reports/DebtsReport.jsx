@@ -35,7 +35,7 @@ export default function DebtsReport() {
     <div className="space-y-6">
       <div className="flex items-end justify-between">
         <div>
-          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Reporte de Deudas</h2>
+          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary">Reporte de Deudas</h2>
           <p className="text-sm text-text-secondary mt-1">{debts.length} deudas pendientes y vencidas de clientes.</p>
         </div>
         <div className="flex bg-surface p-1 rounded-lg border border-border w-fit">
@@ -49,8 +49,8 @@ export default function DebtsReport() {
               onClick={() => setFilter(f.key)}
               className={`px-3 py-1 rounded text-[12px] leading-[16px] tracking-widest uppercase font-bold transition-colors ${
                 filter === f.key
-                  ? 'bg-structural/30 text-white shadow-sm'
-                  : 'text-text-secondary hover:text-white'
+                  ? 'bg-structural/30 text-text-primary shadow-sm'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               {f.label}
@@ -65,7 +65,7 @@ export default function DebtsReport() {
             <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Total Deudas</span>
             <DollarSign size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(totalAll)}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{fmt(totalAll)}</div>
           <div className="text-sm text-text-secondary mt-1">{debts.length} deudas registradas</div>
         </div>
 
@@ -74,7 +74,7 @@ export default function DebtsReport() {
             <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Pendientes</span>
             <Clock size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(totalPending)}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{fmt(totalPending)}</div>
           <div className="text-sm text-text-secondary mt-1">{debts.filter((d) => d.status === 'pending').length} deudas</div>
         </div>
 
@@ -122,7 +122,7 @@ export default function DebtsReport() {
                   className={`grid grid-cols-12 gap-4 px-6 py-4 border-b border-border/50 hover:bg-border/20 transition-colors items-center ${isUrgent ? 'border-l-2 border-l-error' : ''}`}
                 >
                   <div className="col-span-3">
-                    <div className="text-sm text-white font-medium truncate">{clientName}</div>
+                    <div className="text-sm text-text-primary font-medium truncate">{clientName}</div>
                     <div className="text-xs text-text-secondary font-mono">Deuda #{d.id}</div>
                   </div>
                   <div className="col-span-2 font-mono text-xs text-text-secondary truncate" title={d.sale_group_id}>

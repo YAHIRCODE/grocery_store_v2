@@ -17,3 +17,12 @@ export const formatTime = (value) => {
   const d = new Date(String(value).replace(' ', 'T'));
   return Number.isNaN(d.getTime()) ? '' : time.format(d);
 };
+
+// Fechas de calendario ("2026-12-05" o "2026-12-05T00:00:00.000000Z") como "5 dic 2026".
+// Se toma solo la parte de fecha para que la zona horaria no la recorra un día.
+const day = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const formatDate = (value) => {
+  if (!value) return '';
+  const d = new Date(`${String(value).slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? String(value) : day.format(d);
+};

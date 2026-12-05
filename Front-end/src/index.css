@@ -6,6 +6,7 @@
   --color-border: #222C3A;
   --color-accent: #8BF2E6;
   --color-structural: #3A5A78;
+  --color-text-primary: #FFFFFF;
   --color-text-secondary: #A0AAB5;
 
   --color-on-surface: #dee3eb;
@@ -39,11 +40,8 @@
  * que cada clase bg-bg / text-on-surface / border-border / etc. que ya
  * existe en toda la app cambia de valor automáticamente sin tocar componentes.
  *
- * --color-white también se sobreescribe a propósito: el texto de toda la
- * app usa el literal `text-white` de Tailwind (no un token semántico), así
- * que sin esto el texto quedaría blanco sobre fondo blanco en modo claro.
- * Efecto secundario menor: los pocos `bg-white`/`border-white` decorativos
- * (perilla de un switch, líneas divisoras en Reportes) también oscurecen.
+ * El texto principal usa el token text-text-primary (blanco en oscuro, casi
+ * negro en claro). `white` ya no se redefine: bg-white sigue siendo blanco.
  *
  * --color-error también se ajusta: el rojo #ffb4ab está pensado para leerse
  * sobre fondo oscuro (contraste ~1.7:1 sobre blanco, muy por debajo del
@@ -69,7 +67,7 @@
   --color-warning: #92400E;
   --color-label: #4A6582;
 
-  --color-white: #1A1D23;
+  --color-text-primary: #1A1D23;
 }
 
 :root {

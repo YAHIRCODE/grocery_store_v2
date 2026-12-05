@@ -60,7 +60,7 @@ export default function Sidebar({ collapsed, mobileOpen = false, onNavigate }) {
             <p className="text-[16px] leading-[20px] font-bold text-accent tracking-tight">
               Abarrotes Katy
             </p>
-            <p className="text-[11px] leading-[14px] text-text-secondary">
+            <p className="text-[12px] leading-[16px] text-text-secondary">
               Sistema de gestión
             </p>
           </div>
@@ -78,7 +78,7 @@ export default function Sidebar({ collapsed, mobileOpen = false, onNavigate }) {
               `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
                 isActive
                   ? 'bg-accent/[0.06] text-accent font-semibold border border-accent/25'
-                  : 'text-text-secondary hover:bg-border/30 hover:text-white border border-transparent'
+                  : 'text-text-secondary hover:bg-border/30 hover:text-text-primary border border-transparent'
               }`
             }
           >
@@ -92,7 +92,7 @@ export default function Sidebar({ collapsed, mobileOpen = false, onNavigate }) {
       <div className="px-3 py-4 border-t border-border">
         <button
           onClick={() => setDarkMode((prev) => !prev)}
-          className="w-full flex items-center gap-3 text-left text-[13px] leading-[18px] text-text-secondary hover:text-white transition-colors px-3 py-2.5 rounded-lg hover:bg-white/5 mb-3"
+          className="w-full flex items-center gap-3 text-left text-[13px] leading-[18px] text-text-secondary hover:text-text-primary transition-colors px-3 py-2.5 rounded-lg hover:bg-border/50 mb-3"
           title={darkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
         >
           {darkMode ? <Sun size={20} /> : <Moon size={20} />}
@@ -105,15 +105,15 @@ export default function Sidebar({ collapsed, mobileOpen = false, onNavigate }) {
             </span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[13px] leading-[16px] font-medium text-white truncate">
+            <p className="text-[13px] leading-[16px] font-medium text-text-primary truncate">
               {user?.employee ? `${user.employee.first_name} ${user.employee.last_name}` : user?.name}
             </p>
-            <p className="text-[11px] leading-[14px] text-text-secondary">{roleName}</p>
+            <p className="text-[12px] leading-[16px] text-text-secondary">{roleName}</p>
           </div>
         </div>
         <button
           onClick={logout}
-          className="w-full flex items-center gap-3 text-left text-[13px] leading-[18px] text-text-secondary hover:text-white transition-colors px-3 py-2.5 rounded-lg hover:bg-white/5"
+          className="w-full flex items-center gap-3 text-left text-[13px] leading-[18px] text-text-secondary hover:text-text-primary transition-colors px-3 py-2.5 rounded-lg hover:bg-border/50"
         >
           <LogOut size={20} />
           Cerrar sesión

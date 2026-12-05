@@ -195,12 +195,12 @@ export default function SalesHistory() {
       <div className="flex items-center gap-4">
         <button
           onClick={() => navigate('/pos')}
-          className="p-2 rounded text-text-secondary hover:text-white hover:bg-border transition-colors"
+          className="p-2 rounded text-text-secondary hover:text-text-primary hover:bg-border transition-colors"
         >
           <ArrowLeft size={20} />
         </button>
         <div>
-          <h1 className="text-[28px] leading-[36px] tracking-tight font-bold text-white">Historial de Ventas</h1>
+          <h1 className="text-[28px] leading-[36px] tracking-tight font-bold text-text-primary">Historial de Ventas</h1>
           <p className="text-sm text-text-secondary mt-1">
             Consulta tickets pasados, cambia el cliente asignado o corrige el producto de una línea.
           </p>
@@ -237,7 +237,7 @@ export default function SalesHistory() {
                   <div className="col-span-1 font-mono text-xs text-text-secondary truncate" title={ticket.sale_group_id}>
                     {ticket.sale_group_id.slice(0, 8)}…
                   </div>
-                  <div className="col-span-3 text-sm text-white truncate">
+                  <div className="col-span-3 text-sm text-text-primary truncate">
                     {ticket.cliente}
                     {isCancelled && <span className="ml-2 text-[10px] text-error font-bold uppercase">Cancelada</span>}
                   </div>
@@ -264,7 +264,7 @@ export default function SalesHistory() {
                       {isEditingClient ? (
                         <>
                           <select
-                            className="bg-surface border border-border rounded px-2 py-1 text-sm text-white focus:outline-none focus:border-accent"
+                            className="bg-surface border border-border rounded px-2 py-1 text-sm text-text-primary focus:outline-none focus:border-accent"
                             value={clientDraft}
                             onChange={(e) => setClientDraft(e.target.value)}
                           >
@@ -289,7 +289,7 @@ export default function SalesHistory() {
                         </>
                       ) : (
                         <>
-                          <span className="text-sm text-white">{ticket.cliente}</span>
+                          <span className="text-sm text-text-primary">{ticket.cliente}</span>
                           {!isCancelled && (
                             <button
                               onClick={() => startEditClient(ticket)}
@@ -329,7 +329,7 @@ export default function SalesHistory() {
                             {isEditingLine ? (
                               <div className="grid grid-cols-12 gap-2 items-center">
                                 <select
-                                  className="col-span-4 bg-surface border border-border rounded px-2 py-1 text-sm text-white focus:outline-none focus:border-accent"
+                                  className="col-span-4 bg-surface border border-border rounded px-2 py-1 text-sm text-text-primary focus:outline-none focus:border-accent"
                                   value={lineDraft.product_id}
                                   onChange={(e) => setLineDraft((d) => ({ ...d, product_id: e.target.value }))}
                                 >
@@ -347,7 +347,7 @@ export default function SalesHistory() {
                                     <input
                                       type="number"
                                       min="1"
-                                      className="w-full bg-surface border border-border rounded px-2 py-1 text-sm text-white text-center font-mono focus:outline-none focus:border-accent"
+                                      className="w-full bg-surface border border-border rounded px-2 py-1 text-sm text-text-primary text-center font-mono focus:outline-none focus:border-accent"
                                       value={lineDraft.weight_grams}
                                       onChange={(e) => setLineDraft((d) => ({ ...d, weight_grams: e.target.value }))}
                                     />
@@ -357,7 +357,7 @@ export default function SalesHistory() {
                                   <input
                                     type="number"
                                     min="1"
-                                    className="col-span-2 bg-surface border border-border rounded px-2 py-1 text-sm text-white text-center font-mono focus:outline-none focus:border-accent"
+                                    className="col-span-2 bg-surface border border-border rounded px-2 py-1 text-sm text-text-primary text-center font-mono focus:outline-none focus:border-accent"
                                     value={lineDraft.quantity}
                                     onChange={(e) => setLineDraft((d) => ({ ...d, quantity: e.target.value }))}
                                   />
@@ -373,7 +373,7 @@ export default function SalesHistory() {
                                   </button>
                                   <button
                                     onClick={() => cancelEditLine(line.id)}
-                                    className="px-2 py-1 bg-surface border border-border text-white text-xs rounded hover:bg-border/50"
+                                    className="px-2 py-1 bg-surface border border-border text-text-primary text-xs rounded hover:bg-border/50"
                                   >
                                     Cancelar
                                   </button>
@@ -385,14 +385,14 @@ export default function SalesHistory() {
                                     <input
                                       type="number"
                                       placeholder="Efectivo extra"
-                                      className="w-28 bg-surface border border-border rounded px-2 py-1 text-xs text-white font-mono focus:outline-none focus:border-accent"
+                                      className="w-28 bg-surface border border-border rounded px-2 py-1 text-xs text-text-primary font-mono focus:outline-none focus:border-accent"
                                       value={extraPayment.cash}
                                       onChange={(e) => setExtraPayment((p) => ({ ...p, cash: e.target.value }))}
                                     />
                                     <input
                                       type="number"
                                       placeholder="Tarjeta extra"
-                                      className="w-28 bg-surface border border-border rounded px-2 py-1 text-xs text-white font-mono focus:outline-none focus:border-accent"
+                                      className="w-28 bg-surface border border-border rounded px-2 py-1 text-xs text-text-primary font-mono focus:outline-none focus:border-accent"
                                       value={extraPayment.card}
                                       onChange={(e) => setExtraPayment((p) => ({ ...p, card: e.target.value }))}
                                     />
@@ -408,12 +408,12 @@ export default function SalesHistory() {
                               </div>
                             ) : (
                               <div className="grid grid-cols-12 gap-2 items-center text-sm">
-                                <div className="col-span-4 text-white truncate">{line.product?.name || 'N/A'}</div>
+                                <div className="col-span-4 text-text-primary truncate">{line.product?.name || 'N/A'}</div>
                                 <div className="col-span-1 text-center text-text-secondary font-mono">
                                   {line.quantity}{isWeight ? 'g' : ''}
                                 </div>
                                 <div className="col-span-2 text-right text-text-secondary font-mono">{fmt(line.unit_price)}</div>
-                                <div className="col-span-2 text-right text-white font-mono">{fmt(line.total_price)}</div>
+                                <div className="col-span-2 text-right text-text-primary font-mono">{fmt(line.total_price)}</div>
                                 <div className="col-span-3 flex justify-end">
                                   {!isCancelled && (
                                     <button
@@ -450,14 +450,14 @@ export default function SalesHistory() {
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
-              className="p-2 rounded bg-surface border border-border text-text-secondary hover:text-white hover:border-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="p-2 rounded bg-surface border border-border text-text-secondary hover:text-text-primary hover:border-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft size={18} />
             </button>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
-              className="p-2 rounded bg-surface border border-border text-text-secondary hover:text-white hover:border-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="p-2 rounded bg-surface border border-border text-text-secondary hover:text-text-primary hover:border-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight size={18} />
             </button>

@@ -59,7 +59,7 @@ export default function Employees() {
     <div className="space-y-6">
       <div className="flex justify-between items-end">
         <div>
-          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Administración del Sistema</h2>
+          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary">Administración del Sistema</h2>
           <p className="text-base text-text-secondary mt-1">Gestiona accesos de empleados y permisos operativos.</p>
         </div>
         <button
@@ -72,7 +72,7 @@ export default function Employees() {
 
       <div className="bg-surface border border-border rounded-lg flex flex-col h-[600px]">
         <div className="flex justify-between items-center mb-4 pb-2 border-b border-border px-4 pt-4">
-          <h3 className="text-[20px] leading-[28px] font-semibold text-white flex items-center">
+          <h3 className="text-[20px] leading-[28px] font-semibold text-text-primary flex items-center">
             <Badge size={20} className="text-accent mr-3" /> Directorio Activo
           </h3>
         </div>
@@ -104,7 +104,7 @@ export default function Employees() {
                         {initials}
                       </div>
                       <div>
-                        <div className="text-white text-sm">{fullName}</div>
+                        <div className="text-text-primary text-sm">{fullName}</div>
                         <div className="text-text-secondary text-[11px]">ID: {emp.id}</div>
                       </div>
                     </td>
@@ -119,7 +119,7 @@ export default function Employees() {
                     <td className="py-3 px-3 text-right">
                       <button
                         onClick={() => { setEditingEmp(emp); setShowForm(true); }}
-                        className="text-white hover:text-accent transition-colors text-[10px] uppercase tracking-widest font-bold border border-accent/30 px-2 py-1 rounded bg-bg mr-2"
+                        className="text-text-primary hover:text-accent transition-colors text-[10px] uppercase tracking-widest font-bold border border-accent/30 px-2 py-1 rounded bg-bg mr-2"
                       >
                         Editar
                       </button>
@@ -141,9 +141,9 @@ export default function Employees() {
         <div className="py-3 mt-auto border-t border-border flex justify-between items-center text-text-secondary text-[12px] font-mono px-4">
           <span>Mostrando {paged.length} de {employees.length} empleados</span>
           <div className="flex space-x-2 items-center">
-            <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} aria-label="Página anterior" className="p-1.5 hover:text-white disabled:opacity-50"><ChevronLeft size={14} aria-hidden="true" /></button>
-            <span className="text-white">{page}</span>
-            <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} aria-label="Página siguiente" className="p-1.5 hover:text-white disabled:opacity-50"><ChevronRight size={14} aria-hidden="true" /></button>
+            <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1} aria-label="Página anterior" className="p-1.5 hover:text-text-primary disabled:opacity-50"><ChevronLeft size={14} aria-hidden="true" /></button>
+            <span className="text-text-primary">{page}</span>
+            <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages} aria-label="Página siguiente" className="p-1.5 hover:text-text-primary disabled:opacity-50"><ChevronRight size={14} aria-hidden="true" /></button>
           </div>
         </div>
       </div>
@@ -215,21 +215,21 @@ function EmployeeForm({ employee, roles, onClose, onSaved }) {
         <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
         <div className="absolute inset-y-0 right-0 w-full max-w-lg bg-surface border-l border-border shadow-xl flex flex-col">
           <div className="p-6 border-b border-border flex justify-between items-center">
-            <h2 className="text-[24px] leading-[32px] font-semibold text-white">Empleado Creado</h2>
+            <h2 className="text-[24px] leading-[32px] font-semibold text-text-primary">Empleado Creado</h2>
           </div>
           <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
             <div className="text-center py-4">
               <div className="w-16 h-16 rounded-full bg-accent/20 border border-accent/30 flex items-center justify-center mx-auto mb-4 font-bold text-2xl text-accent">
                 {fullName.charAt(0).toUpperCase()}
               </div>
-              <h3 className="text-white text-lg font-semibold">{fullName}</h3>
+              <h3 className="text-text-primary text-lg font-semibold">{fullName}</h3>
               <p className="text-text-secondary text-sm mt-1">Se ha generado una contraseña temporal</p>
             </div>
             <div className="bg-bg border border-border rounded p-4">
               <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-2">Contraseña Temporal</label>
               <div className="flex gap-2">
                 <input
-                  className="flex-1 bg-surface border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none"
+                  className="flex-1 bg-surface border border-border rounded px-4 py-2.5 text-sm text-text-primary font-mono focus:border-accent outline-none"
                   type="text"
                   value={tempPassword}
                   readOnly
@@ -263,44 +263,44 @@ function EmployeeForm({ employee, roles, onClose, onSaved }) {
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="absolute inset-y-0 right-0 w-full max-w-lg bg-surface border-l border-border shadow-xl flex flex-col">
         <div className="p-6 border-b border-border flex justify-between items-center">
-          <h2 className="text-[24px] leading-[32px] font-semibold text-white">{employee ? 'Editar' : 'Nuevo'} Empleado</h2>
-          <button onClick={onClose} className="p-2 text-text-secondary hover:text-white transition-colors"><X size={20} /></button>
+          <h2 className="text-[24px] leading-[32px] font-semibold text-text-primary">{employee ? 'Editar' : 'Nuevo'} Empleado</h2>
+          <button onClick={onClose} className="p-2 text-text-secondary hover:text-text-primary transition-colors"><X size={20} /></button>
         </div>
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Nombre</label>
-              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" value={form.first_name} onChange={(e) => handleChange('first_name', e.target.value)} required />
+              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none" value={form.first_name} onChange={(e) => handleChange('first_name', e.target.value)} required />
             </div>
             <div>
               <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Apellido</label>
-              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" value={form.last_name} onChange={(e) => handleChange('last_name', e.target.value)} required />
+              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none" value={form.last_name} onChange={(e) => handleChange('last_name', e.target.value)} required />
             </div>
           </div>
           <div>
             <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Email</label>
-            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" type="email" value={form.email} onChange={(e) => handleChange('email', e.target.value)} required />
+            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none" type="email" value={form.email} onChange={(e) => handleChange('email', e.target.value)} required />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">ID Nómina</label>
-              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" value={form.payroll_id} onChange={(e) => handleChange('payroll_id', e.target.value)} required />
+              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary font-mono focus:border-accent outline-none" value={form.payroll_id} onChange={(e) => handleChange('payroll_id', e.target.value)} required />
             </div>
             <div>
               <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Tarifa Horaria</label>
-              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" type="number" step="0.01" value={form.hourly_rate} onChange={(e) => handleChange('hourly_rate', e.target.value)} required />
+              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary font-mono focus:border-accent outline-none" type="number" step="0.01" value={form.hourly_rate} onChange={(e) => handleChange('hourly_rate', e.target.value)} required />
             </div>
           </div>
           <div>
             <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Rol</label>
-            <select className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" value={form.role_id} onChange={(e) => handleChange('role_id', e.target.value)} required>
+            <select className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none" value={form.role_id} onChange={(e) => handleChange('role_id', e.target.value)} required>
               <option value="">Seleccionar rol...</option>
               {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
             </select>
           </div>
           {error && <div className="text-sm text-error">{error}</div>}
           <div className="flex gap-3 mt-4">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 bg-surface border border-border text-white font-semibold rounded hover:bg-border/50 transition-colors">Cancelar</button>
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 bg-surface border border-border text-text-primary font-semibold rounded hover:bg-border/50 transition-colors">Cancelar</button>
             <button type="submit" disabled={saving} className="flex-1 py-2.5 bg-accent text-bg font-semibold rounded hover:opacity-90 transition-colors disabled:opacity-50">{saving ? 'Guardando...' : 'Guardar'}</button>
           </div>
         </form>

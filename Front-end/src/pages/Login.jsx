@@ -27,7 +27,7 @@ export default function Login() {
   }
 
   return (
-    <div className="bg-bg text-white min-h-screen flex items-center justify-center antialiased overflow-hidden relative">
+    <div className="bg-bg text-text-primary min-h-screen flex items-center justify-center antialiased overflow-hidden relative">
       {/* Background Texture */}
       <div
         className="absolute inset-0 z-0 pointer-events-none opacity-20"
@@ -47,7 +47,7 @@ export default function Login() {
             </div>
             <h1 className="text-[32px] leading-[40px] font-bold text-accent tracking-tight">Abarrotes Katy</h1>
             <div className="flex flex-col gap-1 mt-2">
-              <h2 className="text-[20px] leading-[28px] font-semibold text-white">Bienvenido</h2>
+              <h2 className="text-[20px] leading-[28px] font-semibold text-text-primary">Bienvenido</h2>
               <p className="text-[14px] leading-[20px] text-text-secondary">Inicia sesión para gestionar tu tienda</p>
             </div>
           </div>
@@ -68,7 +68,7 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full bg-bg border border-border text-white rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
+                  className="w-full bg-bg border border-border text-text-primary rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
                   placeholder="manager@abarroteskaty.com"
                 />
               </div>
@@ -93,7 +93,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full bg-bg border border-border text-white rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
+                  className="w-full bg-bg border border-border text-text-primary rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
                   placeholder="••••••••"
                 />
               </div>
@@ -119,7 +119,7 @@ export default function Login() {
           <div className="mt-4 text-center border-t border-border pt-4">
             <p className="text-sm text-text-secondary">
               ¿Problemas para iniciar sesión?{' '}
-              <a href="#" className="text-text-secondary hover:text-white transition-colors underline underline-offset-2">
+              <a href="#" className="text-text-secondary hover:text-text-primary transition-colors underline underline-offset-2">
                 Contacta al administrador.
               </a>
             </p>

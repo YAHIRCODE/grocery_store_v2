@@ -15,7 +15,7 @@ const getStockStatus = (product) => {
 };
 
 const STOCK_STYLE = {
-  ok: { dot: 'bg-success', badge: 'bg-bg border border-border text-white' },
+  ok: { dot: 'bg-success', badge: 'bg-bg border border-border text-text-primary' },
   low: { dot: 'bg-warning', badge: 'bg-warning/10 border border-warning/40 text-warning' },
   out: { dot: 'bg-error', badge: 'bg-error/10 border border-error/40 text-error' },
 };
@@ -142,7 +142,7 @@ export default function Inventory() {
     <div className="p-4 sm:p-8 space-y-6">
       <div className="flex flex-wrap justify-between items-end gap-4">
         <div>
-          <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-white mb-1">Catálogo de Inventario</h1>
+          <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary mb-1">Catálogo de Inventario</h1>
           <p className="text-sm text-text-secondary">Gestiona productos, niveles de stock y precios de tu tienda.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -178,7 +178,7 @@ export default function Inventory() {
               aria-label="Filtrar por categoría"
               value={categoryFilter}
               onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
-              className="appearance-none w-full max-w-[16rem] truncate bg-bg border border-border rounded pl-4 pr-10 py-2.5 text-sm text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
+              className="appearance-none w-full max-w-[16rem] truncate bg-bg border border-border rounded pl-4 pr-10 py-2.5 text-sm text-text-primary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
             >
               <option value="all">Todas las Categorías</option>
               {categories.map((c) => (
@@ -192,7 +192,7 @@ export default function Inventory() {
               aria-label="Filtrar por estado de stock"
               value={stockFilter}
               onChange={(e) => { setStockFilter(e.target.value); setPage(1); }}
-              className="appearance-none w-full max-w-[16rem] truncate bg-bg border border-border rounded pl-4 pr-10 py-2.5 text-sm text-white focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
+              className="appearance-none w-full max-w-[16rem] truncate bg-bg border border-border rounded pl-4 pr-10 py-2.5 text-sm text-text-primary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
             >
               <option value="all">Estado de Stock</option>
               <option value="ok">En Stock</option>
@@ -230,7 +230,7 @@ export default function Inventory() {
                   <td className="py-4 px-4 font-mono text-text-secondary [overflow-wrap:anywhere] hidden xl:table-cell">
                     {p.sku || p.barcode || <span className="font-sans italic text-text-secondary">Sin código</span>}
                   </td>
-                  <td className="py-4 px-4 font-semibold text-white">
+                  <td className="py-4 px-4 font-semibold text-text-primary">
                     {p.name}
                     {(p.sku || p.barcode) && (
                       <div className="xl:hidden mt-0.5 text-xs font-normal font-mono text-text-secondary [overflow-wrap:anywhere]">{p.sku || p.barcode}</div>
@@ -271,7 +271,7 @@ export default function Inventory() {
                 <td colSpan={6} className="px-4 py-14 text-center">
                   {hasFilters ? (
                     <>
-                      <p className="text-white font-semibold">Ningún producto coincide con los filtros</p>
+                      <p className="text-text-primary font-semibold">Ningún producto coincide con los filtros</p>
                       <button
                         onClick={() => { setCategoryFilter('all'); setStockFilter('all'); setPage(1); }}
                         className="mt-3 text-sm text-accent hover:underline"
@@ -279,7 +279,7 @@ export default function Inventory() {
                     </>
                   ) : (
                     <>
-                      <p className="text-white font-semibold">Todavía no hay productos</p>
+                      <p className="text-text-primary font-semibold">Todavía no hay productos</p>
                       <p className="text-sm text-text-secondary mt-1">Agrega el primero para empezar a vender e inventariar.</p>
                       <button
                         onClick={() => { setEditingProduct(null); setShowProductForm(true); }}
@@ -312,7 +312,7 @@ export default function Inventory() {
                 key={p}
                 onClick={() => setPage(p)}
                 aria-current={page === p ? 'page' : undefined}
-                className={`min-w-8 h-8 px-1 rounded text-sm tabular-nums ${page === p ? 'bg-accent text-bg font-semibold' : 'text-text-secondary hover:bg-border hover:text-white'}`}
+                className={`min-w-8 h-8 px-1 rounded text-sm tabular-nums ${page === p ? 'bg-accent text-bg font-semibold' : 'text-text-secondary hover:bg-border hover:text-text-primary'}`}
               >
                 {p}
               </button>
@@ -336,8 +336,8 @@ export default function Inventory() {
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowCategories(false)} />
           <div className="absolute inset-y-0 right-0 w-full max-w-md bg-surface border-l border-border shadow-xl flex flex-col">
             <div className="p-6 border-b border-border flex justify-between items-center">
-              <h2 className="text-[24px] leading-[32px] font-semibold text-white">Gestionar Categorías</h2>
-              <button onClick={() => setShowCategories(false)} className="p-2 text-text-secondary hover:text-white transition-colors">
+              <h2 className="text-[24px] leading-[32px] font-semibold text-text-primary">Gestionar Categorías</h2>
+              <button onClick={() => setShowCategories(false)} className="p-2 text-text-secondary hover:text-text-primary transition-colors">
                 <X size={20} />
               </button>
             </div>
@@ -346,7 +346,7 @@ export default function Inventory() {
                 <label className="block text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label mb-2">Agregar Nueva Categoría</label>
                 <div className="flex gap-3">
                   <input
-                    className="flex-1 bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent focus:ring-1 focus:ring-accent outline-none"
+                    className="flex-1 bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent focus:ring-1 focus:ring-accent outline-none"
                     placeholder="Nombre de categoría..."
                     type="text"
                     value={newCategory}
@@ -361,14 +361,14 @@ export default function Inventory() {
                 <label className="block text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label mb-2">Categorías Existentes</label>
                 {categories.map((cat) => (
                   <div key={cat.id} className="flex items-center justify-between p-4 bg-bg border border-border rounded">
-                    <span className="text-white">{cat.name}</span>
+                    <span className="text-text-primary">{cat.name}</span>
                     <button onClick={() => removeCategory(cat)} className="p-1 text-text-secondary hover:text-error transition-colors"><Trash2 size={18} /></button>
                   </div>
                 ))}
               </div>
             </div>
             <div className="p-6 border-t border-border bg-border/30">
-              <button onClick={() => setShowCategories(false)} className="w-full py-2.5 bg-surface border border-border text-white font-semibold rounded hover:bg-border/50 transition-colors">Cerrar Panel</button>
+              <button onClick={() => setShowCategories(false)} className="w-full py-2.5 bg-surface border border-border text-text-primary font-semibold rounded hover:bg-border/50 transition-colors">Cerrar Panel</button>
             </div>
           </div>
         </div>
@@ -439,31 +439,31 @@ function ProductForm({ product, categories, onClose, onSaved }) {
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="absolute inset-y-0 right-0 w-full max-w-lg bg-surface border-l border-border shadow-xl flex flex-col">
         <div className="p-6 border-b border-border flex justify-between items-center">
-          <h2 className="text-[24px] leading-[32px] font-semibold text-white">{product ? 'Editar' : 'Nuevo'} Producto</h2>
-          <button onClick={onClose} className="p-2 text-text-secondary hover:text-white transition-colors"><X size={20} /></button>
+          <h2 className="text-[24px] leading-[32px] font-semibold text-text-primary">{product ? 'Editar' : 'Nuevo'} Producto</h2>
+          <button onClick={onClose} className="p-2 text-text-secondary hover:text-text-primary transition-colors"><X size={20} /></button>
         </div>
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
           {error && <div className="text-sm text-error">{error}</div>}
           <div>
             <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Nombre</label>
-            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" value={form.name} onChange={(e) => handleChange('name', e.target.value)} required />
+            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none" value={form.name} onChange={(e) => handleChange('name', e.target.value)} required />
           </div>
           <div>
             <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Descripción</label>
-            <textarea className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none resize-none h-20" value={form.description} onChange={(e) => handleChange('description', e.target.value)} required />
+            <textarea className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none resize-none h-20" value={form.description} onChange={(e) => handleChange('description', e.target.value)} required />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">
                 Precio Venta{sellByWeight && <span className="normal-case font-normal text-accent"> (por pieza, si aplica)</span>}
               </label>
-              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" type="number" step="0.01" value={form.price} onChange={(e) => handleChange('price', e.target.value)} required />
+              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary font-mono focus:border-accent outline-none" type="number" step="0.01" value={form.price} onChange={(e) => handleChange('price', e.target.value)} required />
             </div>
             <div>
               <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">
                 Precio Compra{sellByWeight && <span className="normal-case font-normal text-accent"> (por pieza, si aplica)</span>}
               </label>
-              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" type="number" step="0.01" value={form.purchase_price} onChange={(e) => handleChange('purchase_price', e.target.value)} required />
+              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary font-mono focus:border-accent outline-none" type="number" step="0.01" value={form.purchase_price} onChange={(e) => handleChange('purchase_price', e.target.value)} required />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -471,19 +471,19 @@ function ProductForm({ product, categories, onClose, onSaved }) {
               <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">
                 Stock {sellByWeight && <span className="normal-case font-normal text-accent">(en gramos)</span>}
               </label>
-              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" type="number" value={form.stock} onChange={(e) => handleChange('stock', e.target.value)} />
+              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary font-mono focus:border-accent outline-none" type="number" value={form.stock} onChange={(e) => handleChange('stock', e.target.value)} />
             </div>
             <div>
               <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Stock Mínimo</label>
-              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" type="number" value={form.min_stock} onChange={(e) => handleChange('min_stock', e.target.value)} />
+              <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary font-mono focus:border-accent outline-none" type="number" value={form.min_stock} onChange={(e) => handleChange('min_stock', e.target.value)} />
             </div>
           </div>
           <div>
             <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Código de Barras</label>
-            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" value={form.barcode} onChange={(e) => handleChange('barcode', e.target.value)} />
+            <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary font-mono focus:border-accent outline-none" value={form.barcode} onChange={(e) => handleChange('barcode', e.target.value)} />
           </div>
           <div className="p-3 bg-bg border border-border rounded flex flex-col gap-3">
-            <label className="flex items-center gap-2 text-sm text-white cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer">
               <input
                 type="checkbox"
                 checked={sellByWeight}
@@ -499,7 +499,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
               <div>
                 <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Precio por Kg</label>
                 <input
-                  className="w-full bg-surface border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none"
+                  className="w-full bg-surface border border-border rounded px-4 py-2.5 text-sm text-text-primary font-mono focus:border-accent outline-none"
                   type="number"
                   step="0.01"
                   min="0"
@@ -514,13 +514,13 @@ function ProductForm({ product, categories, onClose, onSaved }) {
           </div>
           <div>
             <label className="block text-[12px] tracking-widest uppercase font-bold text-label mb-1">Categoría</label>
-            <select className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" value={form.category_id} onChange={(e) => handleChange('category_id', e.target.value)}>
+            <select className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none" value={form.category_id} onChange={(e) => handleChange('category_id', e.target.value)}>
               <option value="">Sin categoría</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div className="flex gap-3 mt-4">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 bg-surface border border-border text-white font-semibold rounded hover:bg-border/50 transition-colors">Cancelar</button>
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 bg-surface border border-border text-text-primary font-semibold rounded hover:bg-border/50 transition-colors">Cancelar</button>
             <button type="submit" disabled={saving} className="flex-1 py-2.5 bg-accent text-bg font-semibold rounded hover:opacity-90 transition-colors disabled:opacity-50">{saving ? 'Guardando...' : 'Guardar'}</button>
           </div>
         </form>

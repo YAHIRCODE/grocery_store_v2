@@ -72,7 +72,7 @@ export default function CashOut() {
     <div className="p-8 max-w-4xl mx-auto space-y-6">
       <div className="flex justify-between items-end border-b border-border pb-3">
         <div>
-          <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Corte de Caja</h1>
+          <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary">Corte de Caja</h1>
           <p className="text-sm text-text-secondary mt-1">Gestión de flujo de efectivo y cierre de turno.</p>
         </div>
         <div className="flex items-center space-x-3">
@@ -95,7 +95,7 @@ export default function CashOut() {
             <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Monto Inicial</span>
             <Banknote size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(openingCash)}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{fmt(openingCash)}</div>
           <div className="text-sm text-text-secondary mt-1">Fondo de caja establecido.</div>
         </div>
 
@@ -104,7 +104,7 @@ export default function CashOut() {
             <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Ventas en Efectivo</span>
             <DollarSign size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(cashSales)}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{fmt(cashSales)}</div>
           <div className="text-sm text-text-secondary mt-1">Registrado en sistema.</div>
         </div>
 
@@ -113,14 +113,14 @@ export default function CashOut() {
             <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Ventas en Tarjeta</span>
             <CreditCard size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(cardSales)}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{fmt(cardSales)}</div>
           <div className="text-sm text-text-secondary mt-1">Terminales bancarias.</div>
         </div>
       </div>
 
       <div className="bg-surface rounded-xl border border-border overflow-hidden">
         <div className="p-6 border-b border-border bg-border/30">
-          <h3 className="text-[24px] leading-[32px] font-semibold text-white">Proceso de Cierre</h3>
+          <h3 className="text-[24px] leading-[32px] font-semibold text-text-primary">Proceso de Cierre</h3>
           <p className="text-sm text-text-secondary mt-1">Ingrese los montos contados físicamente en caja para validar el corte.</p>
         </div>
         <div className="p-6">
@@ -132,7 +132,7 @@ export default function CashOut() {
           </div>
 
           <div className="grid grid-cols-4 gap-4 items-center py-3 border-b border-border/50">
-            <div className="text-white font-semibold flex items-center">
+            <div className="text-text-primary font-semibold flex items-center">
               <DollarSign size={16} className="mr-2 text-text-secondary" />
               Efectivo Contado
             </div>
@@ -141,7 +141,7 @@ export default function CashOut() {
               <div className="inline-flex items-center bg-bg border border-border rounded px-3 py-2 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent transition-all">
                 <span className="text-text-secondary mr-1">$</span>
                 <input
-                  className="bg-transparent border-none text-white text-right p-0 focus:ring-0 font-mono w-24"
+                  className="bg-transparent border-none text-text-primary text-right p-0 focus:ring-0 font-mono w-24"
                   type="number"
                   value={counted}
                   onChange={(e) => setCounted(e.target.value)}
@@ -205,7 +205,7 @@ function OpenTurn({ initialMessage }) {
     <div className="p-8 max-w-4xl mx-auto space-y-6">
       <div className="flex justify-between items-end border-b border-border pb-3">
         <div>
-          <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Corte de Caja</h1>
+          <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary">Corte de Caja</h1>
           <p className="text-sm text-text-secondary mt-1">Gestión de flujo de efectivo y cierre de turno.</p>
         </div>
         <span className="px-3 py-1 rounded-full bg-error/10 border border-error/20 text-error text-[12px] leading-[16px] tracking-widest uppercase font-bold">
@@ -215,7 +215,7 @@ function OpenTurn({ initialMessage }) {
 
       <div className="bg-surface rounded-xl border border-border overflow-hidden">
         <div className="p-6 border-b border-border bg-border/30">
-          <h3 className="text-[24px] leading-[32px] font-semibold text-white">Abrir Nuevo Turno</h3>
+          <h3 className="text-[24px] leading-[32px] font-semibold text-text-primary">Abrir Nuevo Turno</h3>
           <p className="text-sm text-text-secondary mt-1">Establece el fondo inicial de efectivo para comenzar a operar.</p>
         </div>
         <form onSubmit={handleOpen} className="p-6 flex flex-col gap-6">
@@ -226,7 +226,7 @@ function OpenTurn({ initialMessage }) {
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary font-mono text-lg">$</span>
               <input
-                className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-4 text-2xl font-mono text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
+                className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-4 text-2xl font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
                 type="number"
                 step="0.01"
                 min="0"

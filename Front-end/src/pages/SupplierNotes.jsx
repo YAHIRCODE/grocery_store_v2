@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { CheckCircle, Check, AlertTriangle, Upload, X, Plus, Trash2, Search } from 'lucide-react';
 import api from '../services/api';
-import { formatMoney as fmt } from '../utils/format';
+import { formatMoney as fmt, formatDate } from '../utils/format';
+import { prepareTicketImage } from '../utils/ticketImage';
+import TicketReview from '../components/supplier-notes/TicketReview';
 
 const STATUS_CONFIG = {
   pending: { label: 'Pendiente', className: 'bg-warning/10 text-warning border border-warning/30' },
@@ -29,6 +31,12 @@ export default function SupplierNotes() {
   const [scanning, setScanning] = useState(false);
   const [scanResult, setScanResult] = useState(null);
   const [scanError, setScanError] = useState('');
+  // Lo que aportó el ticket al aplicarlo: productos no pactados, claves que
+  // aprender y productos de la nota que no venían en el ticket
+  const [extras, setExtras] = useState([]);
+  const [codeLinks, setCodeLinks] = useState([]);
+  const [missingIds, setMissingIds] = useState([]);
+  const [catalog, setCatalog] = useState([]);
 
   const selectNote = useCallback((note) => {
     setSelectedNote(note);
@@ -39,6 +47,11 @@ export default function SupplierNotes() {
     setReceivedQtys(qtys);
     setObservations(note.observations || '');
     setConfirmError('');
+    setScanResult(null);
+    setScanError('');
+    setExtras([]);
+    setCodeLinks([]);
+    setMissingIds([]);
   }, []);
 
   const fetchNotes = useCallback(async (status) => {
@@ -76,9 +89,14 @@ export default function SupplierNotes() {
         product_id: d.product_id,
         quantity_received: receivedQtys[d.product_id] ?? 0,
       }));
+      // Productos que llegaron sin estar pactados: se agregan a la nota con su costo del ticket
+      extras.forEach((e) => {
+        products.push({ product_id: e.product_id, quantity_received: e.quantity, price_agreed: e.price_agreed });
+      });
       await api.put(`/supplier-notes/${selectedNote.id}/confirm`, {
         products,
         observations: observations || null,
+        code_links: codeLinks.length ? codeLinks : undefined,
       });
       fetchNotes(activeTab);
     } catch (err) {
@@ -95,14 +113,19 @@ export default function SupplierNotes() {
     setScanError('');
     setScanResult(null);
 
-    const formData = new FormData();
-    formData.append('image', file);
-
     try {
+      // Recorta la tira del ticket y la amplía en trozos: el OCR lee mucho mejor
+      const parts = await prepareTicketImage(file);
+      const formData = new FormData();
+      parts.forEach((part, i) => formData.append('images[]', part, `ticket-${i}.jpg`));
+      if (!catalog.length) {
+        const pr = await api.get('/products');
+        setCatalog(Array.isArray(pr.data) ? pr.data : (pr.data?.data || []));
+      }
       const res = await api.post(`/supplier-notes/${selectedNote.id}/scan`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      setScanResult(res.data.products || []);
+      setScanResult(res.data.ticket || null);
     } catch (err) {
       setScanError(err.response?.data?.message || 'Error al procesar el ticket');
     } finally {
@@ -110,27 +133,24 @@ export default function SupplierNotes() {
     }
   };
 
-  const applyScanToTable = () => {
-    if (!scanResult) return;
-
-    const newQtys = { ...receivedQtys };
-    scanResult.forEach((item) => {
-      const detail = (selectedNote.details || []).find(
-        (d) => d.product?.name?.toLowerCase().trim() === item.nombre?.toLowerCase().trim()
-      );
-      if (detail) {
-        newQtys[detail.product_id] = item.cantidad || 0;
-      }
-    });
-    setReceivedQtys(newQtys);
+  const applyTicket = ({ received, extras: newExtras, codeLinks: links, missingIds: missing }) => {
+    setReceivedQtys((prev) => ({ ...prev, ...received }));
+    setExtras(newExtras);
+    setCodeLinks(links);
+    setMissingIds(missing);
     setScanResult(null);
+  };
+
+  const updateExtra = (productId, quantity) => {
+    setExtras((prev) => prev.map((e) => (e.product_id === productId ? { ...e, quantity: parseFloat(quantity) || 0 } : e)));
   };
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">
       <h1 className="sr-only">Notas de proveedor</h1>
-      <div className="flex-1 flex gap-4 p-4 overflow-hidden">
-        <div className="w-1/3 min-w-[320px] max-w-[400px] shrink-0 flex flex-col gap-3">
+      {/* Debajo de lg la lista va arriba (altura limitada) y el detalle abajo, en vez de una columna fija de 320 px */}
+      <div className="flex-1 flex flex-col lg:flex-row gap-4 p-4 overflow-y-auto lg:overflow-hidden">
+        <div className="w-full lg:w-1/3 lg:min-w-[320px] lg:max-w-[400px] shrink-0 flex flex-col gap-3 max-h-[40vh] lg:max-h-none">
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <div className="bg-surface rounded-lg border border-border p-2 flex gap-2 flex-1 min-w-fit">
               {TABS.map((tab) => (
@@ -175,12 +195,12 @@ export default function SupplierNotes() {
                 )}
                 <div className="p-4 pl-5">
                   <div className="flex justify-between items-start mb-2">
-                    <span className="text-[20px] leading-[28px] font-semibold text-white truncate pr-2">{note.supplier?.company_name || 'Proveedor'}</span>
+                    <span className="text-[20px] leading-[28px] font-semibold text-text-primary truncate pr-2">{note.supplier?.company_name || 'Proveedor'}</span>
                     <span className="font-mono text-text-secondary whitespace-nowrap">#{note.id}</span>
                   </div>
                   <div className="flex justify-between items-end">
                     <div>
-                      <p className="text-sm text-text-secondary">Entrega: {note.delivery_date}</p>
+                      <p className="text-sm text-text-secondary">Entrega: {formatDate(note.delivery_date)}</p>
                       <p className="text-sm text-text-secondary">{note.details?.length || 0} artículos</p>
                     </div>
                     <span className={`${STATUS_CONFIG[note.status]?.className || ''} font-bold text-[10px] tracking-widest uppercase px-2 py-0.5 rounded`}>
@@ -193,20 +213,20 @@ export default function SupplierNotes() {
           </div>
         </div>
 
-        <div className="flex-1 flex flex-col gap-4 h-full overflow-hidden">
+        <div className="flex-1 flex flex-col gap-4 min-h-[70vh] lg:min-h-0 lg:h-full overflow-hidden">
           {selectedNote ? (
             <>
               <div className="bg-surface rounded-lg border border-border p-4 shrink-0 flex justify-between items-start">
                 <div>
                   <div className="flex items-center gap-3 mb-1">
-                    <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">{selectedNote.supplier?.company_name || 'Proveedor'}</h2>
+                    <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary">{selectedNote.supplier?.company_name || 'Proveedor'}</h2>
                     <span className={`${STATUS_CONFIG[selectedNote.status]?.className || ''} font-bold text-[10px] tracking-widest uppercase px-2 py-0.5 rounded h-fit`}>
                       {STATUS_CONFIG[selectedNote.status]?.label || selectedNote.status}
                     </span>
                   </div>
                   <div className="flex items-center gap-6 font-mono text-text-secondary text-[13px]">
                     <span>ID: #{selectedNote.id}</span>
-                    <span>Fecha: {selectedNote.delivery_date}</span>
+                    <span>Fecha: {formatDate(selectedNote.delivery_date)}</span>
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-2">
@@ -226,9 +246,9 @@ export default function SupplierNotes() {
               </div>
 
               <div className="flex-1 overflow-y-auto flex flex-col gap-4 pr-1">
-                <div className="bg-surface rounded-lg border border-border overflow-hidden flex flex-col">
+                <div className="shrink-0 bg-surface rounded-lg border border-border overflow-hidden flex flex-col">
                   <div className="p-3 border-b border-border bg-border/30">
-                    <h3 className="text-[20px] leading-[28px] font-semibold text-white">Tabla de Verificación</h3>
+                    <h3 className="text-[20px] leading-[28px] font-semibold text-text-primary">Tabla de Verificación</h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
@@ -240,14 +260,19 @@ export default function SupplierNotes() {
                           <th className="py-2 px-4 text-center">Estado</th>
                         </tr>
                       </thead>
-                      <tbody className="font-mono text-[13px] text-white">
+                      <tbody className="font-mono text-[13px] text-text-primary">
                         {(selectedNote.details || []).map((d) => {
                           const received = receivedQtys[d.product_id] ?? 0;
-                          const matches = received === d.quantity_agreed;
+                          const matches = Number(received) === Number(d.quantity_agreed);
                           return (
                             <tr key={d.product_id} className={`border-b border-border/50 hover:bg-border/30 transition-colors ${!matches ? 'bg-error/5' : ''}`}>
-                              <td className="py-2 px-4 font-sans text-sm">{d.product?.name || `Producto #${d.product_id}`}</td>
-                              <td className="py-2 px-4 text-right">{d.quantity_agreed}</td>
+                              <td className="py-2 px-4 font-sans text-sm">
+                                {d.product?.name || `Producto #${d.product_id}`}
+                                {missingIds.includes(d.product_id) && (
+                                  <span className="ml-2 text-[11px] font-semibold text-warning">No viene en el ticket</span>
+                                )}
+                              </td>
+                              <td className="py-2 px-4 text-right">{Number(d.quantity_agreed)}</td>
                               <td className="py-2 px-4 text-right">
                                 <input
                                   className={`w-16 bg-bg border rounded px-2 py-1 text-right focus:outline-none focus:ring-1 transition-all ${
@@ -271,10 +296,51 @@ export default function SupplierNotes() {
                             </tr>
                           );
                         })}
+                        {extras.map((e) => (
+                          <tr key={`extra-${e.product_id}`} className="border-b border-border/50 bg-accent/5">
+                            <td className="py-2 px-4 font-sans text-sm">
+                              {e.name || `Producto #${e.product_id}`}
+                              <span className="ml-2 text-[11px] font-semibold text-accent">No pactado · {fmt(e.price_agreed)} c/u</span>
+                            </td>
+                            <td className="py-2 px-4 text-right">0</td>
+                            <td className="py-2 px-4 text-right">
+                              <input
+                                aria-label={`Cantidad recibida de ${e.name}`}
+                                className="w-16 bg-bg border border-border rounded px-2 py-1 text-right focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+                                type="number"
+                                step="1"
+                                min="0"
+                                value={e.quantity}
+                                onChange={(ev) => updateExtra(e.product_id, ev.target.value)}
+                              />
+                            </td>
+                            <td className="py-2 px-4 text-center">
+                              <button
+                                type="button"
+                                onClick={() => setExtras((prev) => prev.filter((x) => x.product_id !== e.product_id))}
+                                className="p-1 text-text-secondary hover:text-error"
+                                aria-label={`Quitar ${e.name}`}
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>
                 </div>
+
+                {scanResult && (
+                  <TicketReview
+                    key={selectedNote.id}
+                    ticket={scanResult}
+                    note={selectedNote}
+                    products={catalog}
+                    onApply={applyTicket}
+                    onDiscard={() => setScanResult(null)}
+                  />
+                )}
 
                 <div className="grid grid-cols-2 gap-4 shrink-0">
                   <div className="bg-surface rounded-lg border border-border p-4 flex flex-col">
@@ -322,30 +388,12 @@ export default function SupplierNotes() {
                     )}
 
                     {scanResult && (
-                      <div className="flex-1 flex flex-col gap-2 overflow-y-auto">
-                        <p className="text-xs text-text-secondary mb-1">{scanResult.length} productos detectados:</p>
-                        {scanResult.map((item, i) => (
-                          <div key={i} className="text-xs bg-bg border border-border rounded px-2 py-1 flex justify-between">
-                            <span className="text-white truncate">{item.nombre}</span>
-                            <span className="text-accent font-mono">{item.cantidad}</span>
-                          </div>
-                        ))}
-                        <div className="flex gap-2 mt-2">
-                          <button
-                            type="button"
-                            onClick={applyScanToTable}
-                            className="flex-1 bg-accent text-bg text-xs font-bold uppercase px-3 py-1.5 rounded hover:opacity-90"
-                          >
-                            Aplicar a la tabla
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setScanResult(null)}
-                            className="text-xs text-text-secondary hover:text-white px-3 py-1.5"
-                          >
-                            Descartar
-                          </button>
-                        </div>
+                      <div className="flex-1 flex flex-col items-center justify-center p-4 gap-2 text-center">
+                        <CheckCircle size={24} className="text-success" aria-hidden="true" />
+                        <p className="text-sm text-text-primary">Ticket leído: revisa los renglones en “Ticket leído”.</p>
+                        <label htmlFor="ticket-upload" className="text-xs text-accent hover:underline cursor-pointer">
+                          Subir otra foto
+                        </label>
                       </div>
                     )}
                   </div>
@@ -353,7 +401,7 @@ export default function SupplierNotes() {
                   <div className="bg-surface rounded-lg border border-border p-4 flex flex-col">
                     <h3 className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary mb-3">Observaciones y Ajustes</h3>
                     <textarea
-                      className="flex-1 bg-bg border border-border rounded-lg p-3 text-sm text-white resize-none focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all"
+                      className="flex-1 bg-bg border border-border rounded-lg p-3 text-sm text-text-primary resize-none focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all"
                       placeholder="Anota artículos dañados, stock faltante, o comentarios del chofer..."
                       value={observations}
                       onChange={(e) => setObservations(e.target.value)}
@@ -468,8 +516,8 @@ function CreateNoteForm({ onClose, onCreated }) {
       <div className="relative w-full max-w-3xl bg-bg border-l border-border h-full overflow-y-auto shadow-2xl">
         <form onSubmit={handleSubmit} className="flex flex-col h-full">
           <div className="sticky top-0 z-10 bg-bg border-b border-border px-6 py-4 flex justify-between items-center">
-            <h2 className="text-[24px] leading-[32px] font-semibold text-white">Nueva Nota de Proveedor</h2>
-            <button type="button" onClick={onClose} className="text-text-secondary hover:text-white transition-colors">
+            <h2 className="text-[24px] leading-[32px] font-semibold text-text-primary">Nueva Nota de Proveedor</h2>
+            <button type="button" onClick={onClose} className="text-text-secondary hover:text-text-primary transition-colors">
               <X size={24} />
             </button>
           </div>
@@ -479,7 +527,7 @@ function CreateNoteForm({ onClose, onCreated }) {
               <div>
                 <label className="block text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary mb-2">Proveedor</label>
                 <select
-                  className="w-full bg-surface border border-border rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
+                  className="w-full bg-surface border border-border rounded-lg px-4 py-3 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
                   value={supplierId}
                   onChange={(e) => setSupplierId(e.target.value)}
                 >
@@ -493,7 +541,7 @@ function CreateNoteForm({ onClose, onCreated }) {
                 <label className="block text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary mb-2">Fecha de Entrega</label>
                 <input
                   type="date"
-                  className="w-full bg-surface border border-border rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
+                  className="w-full bg-surface border border-border rounded-lg px-4 py-3 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
                   value={deliveryDate}
                   onChange={(e) => setDeliveryDate(e.target.value)}
                 />
@@ -503,7 +551,7 @@ function CreateNoteForm({ onClose, onCreated }) {
             <div>
               <label className="block text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary mb-2">Recordatorios</label>
               <textarea
-                className="w-full bg-surface border border-border rounded-lg px-4 py-3 text-sm text-white resize-none focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
+                className="w-full bg-surface border border-border rounded-lg px-4 py-3 text-sm text-text-primary resize-none focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
                 rows={2}
                 placeholder="Notas o instrucciones adicionales..."
                 value={reminders}
@@ -513,7 +561,7 @@ function CreateNoteForm({ onClose, onCreated }) {
 
             <div>
               <div className="flex justify-between items-center mb-3">
-                <h3 className="text-[20px] leading-[28px] font-semibold text-white">Productos</h3>
+                <h3 className="text-[20px] leading-[28px] font-semibold text-text-primary">Productos</h3>
                 <button
                   type="button"
                   onClick={addRow}
@@ -538,7 +586,7 @@ function CreateNoteForm({ onClose, onCreated }) {
                                 <Search size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-text-secondary" />
                                 <input
                                   autoFocus
-                                  className="w-full bg-surface border border-border rounded pl-7 pr-3 py-1.5 text-sm text-white focus:outline-none"
+                                  className="w-full bg-surface border border-border rounded pl-7 pr-3 py-1.5 text-sm text-text-primary focus:outline-none"
                                   placeholder="Buscar..."
                                   value={productSearch}
                                   onChange={(e) => setProductSearch(e.target.value)}
@@ -548,7 +596,7 @@ function CreateNoteForm({ onClose, onCreated }) {
                                 <div
                                   key={p.id}
                                   onClick={() => selectProduct(idx, p)}
-                                  className={`px-2 py-1.5 text-sm rounded cursor-pointer hover:bg-accent/10 transition-colors ${p.id === Number(row.product_id) ? 'bg-accent/10 text-accent' : 'text-white'}`}
+                                  className={`px-2 py-1.5 text-sm rounded cursor-pointer hover:bg-accent/10 transition-colors ${p.id === Number(row.product_id) ? 'bg-accent/10 text-accent' : 'text-text-primary'}`}
                                 >
                                   {p.name}
                                   {p.barcode && <span className="text-text-secondary ml-2 font-mono text-xs">{p.barcode}</span>}
@@ -560,7 +608,7 @@ function CreateNoteForm({ onClose, onCreated }) {
                               <button
                                 type="button"
                                 onClick={() => { setActiveRowIdx(null); setProductSearch(''); }}
-                                className="mt-2 w-full text-center text-xs text-text-secondary hover:text-white py-1"
+                                className="mt-2 w-full text-center text-xs text-text-secondary hover:text-text-primary py-1"
                               >
                                 Cerrar
                               </button>
@@ -569,7 +617,7 @@ function CreateNoteForm({ onClose, onCreated }) {
                             <button
                               type="button"
                               onClick={() => { setActiveRowIdx(idx); setProductSearch(''); }}
-                              className="w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-left text-white hover:border-accent transition-colors truncate"
+                              className="w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-left text-text-primary hover:border-accent transition-colors truncate"
                             >
                               {selectedProduct ? selectedProduct.name : 'Seleccionar producto...'}
                             </button>
@@ -581,7 +629,7 @@ function CreateNoteForm({ onClose, onCreated }) {
                           <input
                             type="number"
                             min="1"
-                            className="w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-white text-right font-mono focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
+                            className="w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-text-primary text-right font-mono focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
                             value={row.quantity_agreed}
                             onChange={(e) => updateRow(idx, 'quantity_agreed', parseInt(e.target.value) || 1)}
                           />
@@ -593,7 +641,7 @@ function CreateNoteForm({ onClose, onCreated }) {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-white text-right font-mono focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
+                            className="w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-text-primary text-right font-mono focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
                             value={row.price_agreed}
                             onChange={(e) => updateRow(idx, 'price_agreed', parseFloat(e.target.value) || 0)}
                           />
@@ -605,7 +653,7 @@ function CreateNoteForm({ onClose, onCreated }) {
                             type="number"
                             step="0.01"
                             min="0"
-                            className="w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-white text-right font-mono focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
+                            className="w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-text-primary text-right font-mono focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all"
                             value={row.discount}
                             onChange={(e) => updateRow(idx, 'discount', parseFloat(e.target.value) || 0)}
                           />
@@ -655,7 +703,7 @@ function CreateNoteForm({ onClose, onCreated }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded border border-border text-text-secondary hover:text-white hover:border-text-secondary transition-colors text-[12px] leading-[16px] tracking-widest uppercase font-bold"
+                className="px-4 py-2 rounded border border-border text-text-secondary hover:text-text-primary hover:border-text-secondary transition-colors text-[12px] leading-[16px] tracking-widest uppercase font-bold"
               >
                 Cancelar
               </button>
