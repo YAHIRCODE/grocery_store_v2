@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { CheckCircle, Check, AlertTriangle, Upload, X, Plus, Trash2, Search } from 'lucide-react';
 import api from '../services/api';
+import { formatMoney as fmt } from '../utils/format';
 
 const STATUS_CONFIG = {
   pending: { label: 'Pendiente', className: 'bg-warning/10 text-warning border border-warning/30' },
@@ -14,7 +15,6 @@ const TABS = [
   { key: 'paid', label: 'Pagadas' },
 ];
 
-const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 export default function SupplierNotes() {
   const [notes, setNotes] = useState([]);
@@ -299,7 +299,7 @@ export default function SupplierNotes() {
                       >
                         <Upload size={32} className="text-text-secondary mb-2 group-hover:text-accent transition-colors" />
                         <p className="text-sm text-text-secondary text-center">Arrastra y suelta el ticket escaneado, o haz clic para subir</p>
-                        <p className="font-mono text-[11px] text-text-secondary/50 mt-1">JPG, PNG, WEBP (Máx 10MB)</p>
+                        <p className="font-mono text-[11px] text-text-secondary mt-1">JPG, PNG, WEBP (Máx 10MB)</p>
                       </label>
                     )}
 

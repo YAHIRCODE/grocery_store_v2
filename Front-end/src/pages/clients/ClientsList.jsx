@@ -5,6 +5,7 @@ import {
   X,
 } from 'lucide-react';
 import api from '../../services/api';
+import { formatMoney as fmt } from '../../utils/format';
 
 const STATUS = {
   good: { label: 'Al Corriente', className: 'bg-success/10 text-success border border-success/30' },
@@ -12,7 +13,6 @@ const STATUS = {
   review: { label: 'Revisión Pendiente', className: 'bg-warning/10 text-warning border border-warning/30' },
 };
 
-const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 const getClientStatus = (client) => {
   const outstanding = client.current_debt || 0;

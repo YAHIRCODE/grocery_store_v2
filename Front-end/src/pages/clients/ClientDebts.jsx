@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { AlertTriangle, Clock, CheckCircle, DollarSign, Search, X, CreditCard } from 'lucide-react';
 import api from '../../services/api';
 import { effectiveStatus, formatDate, daysUntil } from '../../utils/debts';
+import { formatMoney as fmt } from '../../utils/format';
 
-const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 const STATUS_STYLE = {
   pending: { label: 'Pendiente', className: 'bg-warning/10 text-warning border border-warning/30', dot: 'bg-warning' },
@@ -59,7 +59,7 @@ export default function ClientDebts() {
         <div className="relative">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
-            className="bg-bg border border-border rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary/50 w-64"
+            className="bg-bg border border-border rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary w-64"
             placeholder="Buscar cliente, ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -310,7 +310,7 @@ function PayModal({ debt, onClose, onPaid }) {
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary font-mono text-lg">$</span>
               <input
-                className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-4 text-2xl font-mono text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary/50"
+                className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-4 text-2xl font-mono text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
                 type="number"
                 step="0.01"
                 min="0.01"

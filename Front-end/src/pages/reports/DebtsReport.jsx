@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { AlertTriangle, Clock, DollarSign } from 'lucide-react';
 import api from '../../services/api';
 import { effectiveStatus, formatDate, daysUntil } from '../../utils/debts';
+import { formatMoney as fmt } from '../../utils/format';
 
-const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 const STATUS_STYLE = {
   pending: { label: 'Pendiente', className: 'bg-warning/10 text-warning border border-warning/30' },

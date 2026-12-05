@@ -68,7 +68,7 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full bg-bg border border-border text-white rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary/50"
+                  className="w-full bg-bg border border-border text-white rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
                   placeholder="manager@abarroteskaty.com"
                 />
               </div>
@@ -93,7 +93,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full bg-bg border border-border text-white rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary/50"
+                  className="w-full bg-bg border border-border text-white rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
                   placeholder="••••••••"
                 />
               </div>

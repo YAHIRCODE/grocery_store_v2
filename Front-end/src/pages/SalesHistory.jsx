@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Pencil, X, Check } from 'lucide-react';
 import api from '../services/api';
+import { formatMoney as fmt } from '../utils/format';
 
-const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 const PAYMENT_LABELS = {
   cash: 'Efectivo',

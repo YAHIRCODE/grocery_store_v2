@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { FileText, Table, FileSpreadsheet, Download, TrendingUp, Star, AlertTriangle } from 'lucide-react';
 import api from '../../services/api';
+import { formatMoney as fmt } from '../../utils/format';
 
-const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 export default function ReportsOverview() {
   const [data, setData] = useState(null);

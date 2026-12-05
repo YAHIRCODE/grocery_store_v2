@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Banknote, CreditCard, Clock, DollarSign } from 'lucide-react';
 import api from '../services/api';
+import { formatMoney as fmt } from '../utils/format';
 
-const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 export default function CashOut() {
   const [register, setRegister] = useState(null);
@@ -226,7 +226,7 @@ function OpenTurn({ initialMessage }) {
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary font-mono text-lg">$</span>
               <input
-                className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-4 text-2xl font-mono text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary/50"
+                className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-4 text-2xl font-mono text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
                 type="number"
                 step="0.01"
                 min="0"

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Package, TrendingDown, Search } from 'lucide-react';
 import api from '../../services/api';
+import { formatMoney as fmt } from '../../utils/format';
 
-const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 export default function ProductsReport() {
   const [products, setProducts] = useState([]);
@@ -40,7 +40,7 @@ export default function ProductsReport() {
         <div className="relative">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
-            className="bg-bg border border-border rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary/50 w-64"
+            className="bg-bg border border-border rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary w-64"
             placeholder="Buscar producto, categoría..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
