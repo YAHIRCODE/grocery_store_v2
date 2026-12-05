@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['Administrador', 'Cajero', 'Almacenista'] },
+  { to: '/dashboard', label: 'Resumen', icon: LayoutDashboard, roles: ['Administrador'] },
   { to: '/pos', label: 'Punto de Venta', icon: ShoppingCart, roles: ['Administrador', 'Cajero'] },
   { to: '/cash-out', label: 'Corte de Caja', icon: Wallet, roles: ['Administrador', 'Cajero'] },
   { to: '/inventory', label: 'Inventario', icon: Package, roles: ['Administrador', 'Almacenista'] },
@@ -60,7 +60,7 @@ export default function Sidebar({ collapsed }) {
               Abarrotes Katy
             </h1>
             <p className="text-[11px] leading-[14px] text-text-secondary">
-              Management System
+              Sistema de gestión
             </p>
           </div>
         </div>
@@ -93,18 +93,18 @@ export default function Sidebar({ collapsed }) {
           className="w-full flex items-center gap-3 text-left text-[13px] leading-[18px] text-text-secondary hover:text-white transition-colors px-3 py-2.5 rounded-lg hover:bg-white/5 mb-3"
           title={darkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
         >
-          {darkMode ? <Moon size={20} /> : <Sun size={20} />}
-          {darkMode ? 'Modo Oscuro' : 'Modo Claro'}
+          {darkMode ? <Sun size={20} /> : <Moon size={20} />}
+          {darkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
         </button>
         <div className="flex items-center gap-3 px-3 py-3 rounded-lg bg-bg border border-border mb-3">
           <div className="w-9 h-9 rounded-lg bg-structural/20 border border-border flex items-center justify-center">
             <span className="text-[12px] font-bold text-accent">
-              {user?.employee?.first_name?.[0]}{user?.employee?.last_name?.[0]}
+              {user?.employee ? `${user.employee.first_name?.[0] || ''}${user.employee.last_name?.[0] || ''}` : (user?.name || '?').split(' ').map((w) => w[0]).slice(0, 2).join('')}
             </span>
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[13px] leading-[16px] font-medium text-white truncate">
-              {user?.employee?.first_name} {user?.employee?.last_name}
+              {user?.employee ? `${user.employee.first_name} ${user.employee.last_name}` : user?.name}
             </p>
             <p className="text-[11px] leading-[14px] text-text-secondary">{roleName}</p>
           </div>

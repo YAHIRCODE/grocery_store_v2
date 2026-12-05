@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Store, User, Lock, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
+import { homeFor } from '../utils/roles';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -16,8 +17,8 @@ export default function Login() {
     setError('');
     setLoading(true);
     try {
-      await login(email, password);
-      navigate('/dashboard');
+      const loggedUser = await login(email, password);
+      navigate(homeFor(loggedUser));
     } catch {
       setError('Correo o contraseña incorrectos');
     } finally {

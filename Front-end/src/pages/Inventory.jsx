@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Tags, Download, Plus, ChevronDown, Pencil, Trash2, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import api from '../services/api';
 
@@ -23,7 +24,9 @@ export default function Inventory() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState('all');
-  const [stockFilter, setStockFilter] = useState('all');
+  // ?stock=low|out llega desde el Resumen ("productos por resurtir").
+  const [searchParams] = useSearchParams();
+  const [stockFilter, setStockFilter] = useState(() => (['low', 'out'].includes(searchParams.get('stock')) ? searchParams.get('stock') : 'all'));
   const [showCategories, setShowCategories] = useState(false);
   const [newCategory, setNewCategory] = useState('');
   const [showProductForm, setShowProductForm] = useState(false);
