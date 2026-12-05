@@ -54,8 +54,8 @@ export default function ClientsList() {
     return fullName.includes(q) || c.email?.toLowerCase().includes(q) || String(c.id).includes(q);
   });
 
-  const totalCredit = clients.reduce((s, c) => s + (c.credit_limit || 0), 0);
-  const totalOutstanding = clients.reduce((s, c) => s + (c.current_debt || 0), 0);
+  const totalCredit = clients.reduce((s, c) => s + Number(c.credit_limit || 0), 0);
+  const totalOutstanding = clients.reduce((s, c) => s + Number(c.current_debt || 0), 0);
   const overdueCount = clients.filter((c) => getClientStatus(c) === 'overdue').length;
 
   const handleDelete = async (id) => {

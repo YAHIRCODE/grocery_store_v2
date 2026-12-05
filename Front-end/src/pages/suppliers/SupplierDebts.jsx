@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, X, Calendar, DollarSign } from 'lucide-react';
 import api from '../../services/api';
+import { effectiveStatus, formatDate } from '../../utils/debts';
 
 const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
@@ -21,7 +22,7 @@ export default function SupplierDebts() {
 
   useEffect(() => {
     api.get('/supplier-debts')
-      .then((res) => setDebts(res.data?.data || []))
+      .then((res) => setDebts((res.data?.data || []).map((d) => ({ ...d, status: effectiveStatus(d) }))))
       .catch(() => setDebts([]))
       .finally(() => setLoading(false));
     
@@ -50,7 +51,7 @@ export default function SupplierDebts() {
       setForm({ supplier_id: '', amount: '', due_date: '', description: '' });
       setShowForm(false);
       const res = await api.get('/supplier-debts');
-      setDebts(res.data?.data || []);
+      setDebts((res.data?.data || []).map((d) => ({ ...d, status: effectiveStatus(d) })));
     } catch (err) {
       setError(err.response?.data?.message || 'Error al registrar la deuda');
     } finally {
@@ -98,7 +99,7 @@ export default function SupplierDebts() {
                   <td className="py-4 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${style.className}`}>{style.label}</span>
                   </td>
-                  <td className="py-4 px-4 text-text-secondary font-mono">{d.due_date}</td>
+                  <td className="py-4 px-4 text-text-secondary">{formatDate(d.due_date)}</td>
                 </tr>
               );
             })}

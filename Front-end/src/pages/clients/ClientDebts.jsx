@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { AlertTriangle, Clock, CheckCircle, DollarSign, Search, X, CreditCard } from 'lucide-react';
 import api from '../../services/api';
+import { effectiveStatus, formatDate, daysUntil } from '../../utils/debts';
 
 const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
@@ -22,7 +23,7 @@ export default function ClientDebts() {
     setLoading(true);
     try {
       const res = await api.get('/client-debts');
-      setDebts(res.data?.data || []);
+      setDebts((res.data?.data || []).map((d) => ({ ...d, status: effectiveStatus(d) })));
     } catch {
       setDebts([]);
     } finally {
@@ -154,9 +155,7 @@ export default function ClientDebts() {
               const remaining = Number(d.balance_due || 0);
               const paid = original - remaining;
               const pct = original > 0 ? Math.round(((original - remaining) / original) * 100) : (d.status === 'paid' ? 100 : 0);
-              const today = new Date();
-              const dueDate = new Date(d.due_date);
-              const daysUntilDue = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+              const daysUntilDue = daysUntil(d.due_date) ?? 0;
               const isUrgent = d.status === 'overdue' || (d.status === 'pending' && daysUntilDue <= 7 && daysUntilDue >= 0);
 
               return (
@@ -171,10 +170,10 @@ export default function ClientDebts() {
                       <div className="text-xs text-text-secondary font-mono">Deuda #{d.id}</div>
                     </div>
                     <div className="col-span-2">
-                      <div className="font-mono text-sm text-text-secondary">{d.due_date}</div>
+                      <div className="text-sm text-text-secondary">{formatDate(d.due_date)}</div>
                       {d.status !== 'paid' && (
-                        <div className={`text-xs font-mono ${daysUntilDue < 0 ? 'text-error' : daysUntilDue <= 7 ? 'text-error' : 'text-text-secondary'}`}>
-                          {daysUntilDue < 0 ? `${Math.abs(daysUntilDue)} días vencido` : `${daysUntilDue} días restantes`}
+                        <div className={`text-xs font-mono ${daysUntilDue < 0 ? 'text-error' : daysUntilDue <= 7 ? 'text-warning' : 'text-text-secondary'}`}>
+                          {daysUntilDue < 0 ? `Vencida hace ${Math.abs(daysUntilDue)} ${Math.abs(daysUntilDue) === 1 ? 'día' : 'días'}` : daysUntilDue === 0 ? 'Vence hoy' : `Faltan ${daysUntilDue} ${daysUntilDue === 1 ? 'día' : 'días'}`}
                         </div>
                       )}
                     </div>

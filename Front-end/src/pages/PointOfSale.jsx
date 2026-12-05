@@ -214,7 +214,7 @@ export default function PointOfSale() {
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">
-      <header className="w-full h-16 bg-surface border-b border-border flex justify-between items-center px-8 z-10 shrink-0">
+      <header className="relative w-full h-16 bg-surface border-b border-border flex justify-between items-center px-8 z-30 shrink-0">
         <div className="flex items-center gap-4">
           <h2 className="text-[24px] leading-[32px] font-bold text-accent">Abarrotes Katy</h2>
         </div>
@@ -229,20 +229,20 @@ export default function PointOfSale() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           {searchResults.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg shadow-xl z-50 max-h-64 overflow-y-auto">
+            <div className="absolute top-full left-0 mt-1 w-full min-w-[22rem] bg-surface border border-border rounded-lg shadow-xl z-50 max-h-80 overflow-y-auto">
               {searchResults.map((p) => {
                 const weightUnit = p.saleUnits?.find((u) => u.unit_type === 'weight');
                 return (
                   <button
                     key={p.id}
                     onClick={() => addToCart(p)}
-                    className="w-full flex items-center justify-between px-4 py-3 hover:bg-border/50 transition-colors text-left"
+                    className="w-full flex items-center justify-between gap-4 px-4 py-3 hover:bg-border/50 transition-colors text-left"
                   >
-                    <div>
-                      <div className="text-sm text-white font-semibold">{p.name}</div>
+                    <div className="min-w-0">
+                      <div className="text-sm text-white font-semibold truncate">{p.name}</div>
                       <div className="text-[11px] text-text-secondary font-mono">{p.barcode || p.sku}</div>
                     </div>
-                    <span className="font-mono text-accent text-sm">
+                    <span className="font-mono text-white text-sm tabular-nums whitespace-nowrap shrink-0">
                       {weightUnit ? `${fmt(weightUnit.unit_price)}/kg` : fmt(p.price)}
                     </span>
                   </button>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { AlertTriangle, Clock, DollarSign } from 'lucide-react';
 import api from '../../services/api';
+import { effectiveStatus, formatDate, daysUntil } from '../../utils/debts';
 
 const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
@@ -16,7 +17,7 @@ export default function DebtsReport() {
 
   useEffect(() => {
     api.get('/dashboard/reportes/deudas')
-      .then((res) => setDebts(res.data?.data || []))
+      .then((res) => setDebts((res.data?.data || []).map((d) => ({ ...d, status: effectiveStatus(d) }))))
       .catch(() => setDebts([]))
       .finally(() => setLoading(false));
   }, []);
@@ -112,9 +113,7 @@ export default function DebtsReport() {
               const clientName = d.client
                 ? `${d.client.first_name || ''} ${d.client.last_name || ''}`
                 : `Cliente #${d.client_id}`;
-              const today = new Date();
-              const dueDate = new Date(d.due_date);
-              const daysUntilDue = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+              const daysUntilDue = daysUntil(d.due_date) ?? 0;
               const isUrgent = d.status === 'overdue' || (d.status === 'pending' && daysUntilDue <= 7 && daysUntilDue >= 0);
 
               return (
@@ -129,8 +128,8 @@ export default function DebtsReport() {
                   <div className="col-span-2 font-mono text-xs text-text-secondary truncate" title={d.sale_group_id}>
                     {d.sale_group_id ? d.sale_group_id.slice(0, 8) + '…' : '—'}
                   </div>
-                  <div className="col-span-2 font-mono text-sm text-text-secondary">{d.start_date}</div>
-                  <div className="col-span-2 font-mono text-sm text-text-secondary">{d.due_date}</div>
+                  <div className="col-span-2 text-sm text-text-secondary">{formatDate(d.start_date)}</div>
+                  <div className="col-span-2 text-sm text-text-secondary">{formatDate(d.due_date)}</div>
                   <div className="col-span-1 text-right font-mono text-sm text-error font-bold">{fmt(d.balance_due)}</div>
                   <div className="col-span-2 text-center">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${style.className}`}>
