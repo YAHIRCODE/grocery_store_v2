@@ -1,10 +1,20 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle, PenLine } from 'lucide-react';
+import api from '../../services/api';
 import { formatMoney as fmt } from '../../utils/format';
 import { checkTicket, lineAmount, linePieces } from '../../utils/ticketCheck';
 
 const inputCls =
   'bg-bg border border-border rounded px-2 py-1 text-right font-mono text-[13px] text-text-primary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent';
+
+const labelCls = 'text-[11px] leading-[14px] tracking-widest uppercase font-bold text-text-secondary';
+
+const selectCls =
+  'bg-bg border border-border rounded px-2 py-1 text-[13px] text-text-primary max-w-[15rem] focus:outline-none focus:border-accent';
+
+const primaryBtnCls = 'press bg-accent text-bg text-[12px] tracking-widest font-bold uppercase px-4 py-2 rounded hover:opacity-90 disabled:opacity-50';
+
+const secondaryBtnCls = 'text-xs text-text-secondary hover:text-text-primary px-3 py-2';
 
 const claveIlegible = (codigo) => typeof codigo === 'string' && (codigo.includes('?') || codigo.includes('...'));
 
@@ -13,7 +23,7 @@ const claveIlegible = (codigo) => typeof codigo === 'string' && (codigo.includes
  * dígito: aquí cada renglón se puede corregir y las cuentas se vuelven a
  * comprobar contra los subtotales y totales impresos en cada cambio.
  */
-export default function TicketReview({ ticket, note, products, onApply, onDiscard }) {
+export default function TicketReview({ ticket, note, products, onApply, onDiscard, onProductCreated }) {
   const [lines, setLines] = useState(() =>
     ticket.lineas.map((l, i) => ({
       ...l,
@@ -22,6 +32,69 @@ export default function TicketReview({ ticket, note, products, onApply, onDiscar
       original: { cajas: l.cajas, precio_unitario: l.precio_unitario },
     })),
   );
+
+  // Renglón que está creando un producto nuevo (solo uno a la vez).
+  const [creatingKey, setCreatingKey] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newCategoryId, setNewCategoryId] = useState('');
+  const [newSalePrice, setNewSalePrice] = useState('');
+  const [creatingProduct, setCreatingProduct] = useState(false);
+  const [createError, setCreateError] = useState('');
+
+  // Las categorías se cargan una sola vez, la primera vez que se abre el formulario.
+  useEffect(() => {
+    if (creatingKey === null || categoriesLoaded) return undefined;
+    let cancelled = false;
+    api.get('/categories')
+      .then((res) => {
+        if (!cancelled) setCategories(res.data?.data || []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setCategoriesLoaded(true);
+      });
+    return () => { cancelled = true; };
+  }, [creatingKey, categoriesLoaded]);
+
+  const openCreate = (key) => {
+    setCreatingKey(key);
+    setNewName('');
+    setNewCategoryId('');
+    setNewSalePrice('');
+    setCreateError('');
+  };
+
+  const createProduct = async (l) => {
+    const pieces = linePieces(l);
+    if (pieces <= 0) return;
+    const costPerPiece = Math.round((lineAmount(l) / pieces) * 100) / 100;
+    setCreatingProduct(true);
+    setCreateError('');
+    try {
+      const res = await api.post('/products', {
+        name: newName.trim(),
+        description: 'Agregado desde ticket: ' + l.codigo,
+        price: Number(newSalePrice),
+        purchase_price: costPerPiece,
+        stock: 0,
+        category_id: Number(newCategoryId),
+        supplier_id: note.supplier_id,
+      });
+      onProductCreated?.(res.data);
+      update(l.key, { product_id: res.data.id });
+      setCreatingKey(null);
+    } catch (error) {
+      const data = error.response?.data;
+      const firstError = data?.errors ? data.errors[Object.keys(data.errors)[0]] : null;
+      setCreateError(
+        (Array.isArray(firstError) ? firstError[0] : firstError) || data?.message || 'No se pudo crear el producto',
+      );
+    } finally {
+      setCreatingProduct(false);
+    }
+  };
 
   const check = useMemo(() => checkTicket(ticket, lines), [ticket, lines]);
   const noteIds = useMemo(() => new Set((note.details || []).map((d) => d.product_id)), [note]);
@@ -128,101 +201,179 @@ export default function TicketReview({ ticket, note, products, onApply, onDiscar
               else estado = <span className="text-accent font-semibold">No pactado · se agregará</span>;
 
               return (
-                <tr
-                  key={l.key}
-                  className={`border-b border-border/50 ${l.ignorar ? 'opacity-50' : ''} ${badBlock && !l.ignorar ? 'bg-warning/5' : ''}`}
-                >
-                  <td className="py-1.5 px-3 font-mono">
-                    <span className="flex items-center gap-1.5">
-                      {badBlock && !l.ignorar && <AlertTriangle size={14} className="text-warning shrink-0" aria-label="Bloque que no cuadra" />}
-                      {claveIlegible(l.codigo_original) ? (
-                        <input
-                          aria-label={`Clave correcta de ${l.codigo}`}
-                          title="El OCR no pudo leer algún carácter: escribe la clave como viene en el ticket"
-                          className={`${inputCls.replace('text-right', 'text-left')} w-40`}
-                          type="text"
-                          value={l.codigo ?? ''}
-                          onChange={(e) => update(l.key, { codigo: e.target.value.toUpperCase() })}
-                        />
-                      ) : (
-                        l.codigo
-                      )}
-                      {(l.corregido_a_mano || edited) && (
-                        <PenLine size={13} className="text-text-secondary shrink-0" aria-label={edited ? 'Corregido por ti' : 'Corregido a mano en el ticket'} />
-                      )}
-                    </span>
-                  </td>
-                  <td className="py-1.5 px-3 text-right">
-                    <input
-                      aria-label={`Cajas de ${l.codigo}`}
-                      className={`${inputCls} w-16`}
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={l.cajas ?? ''}
-                      onChange={(e) => update(l.key, { cajas: e.target.value })}
-                    />
-                  </td>
-                  <td className="py-1.5 px-3 text-right">
-                    <input
-                      aria-label={`Precio por caja de ${l.codigo}`}
-                      className={`${inputCls} w-24`}
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={l.precio_unitario ?? ''}
-                      onChange={(e) => update(l.key, { precio_unitario: e.target.value })}
-                    />
-                  </td>
-                  <td className="py-1.5 px-3 text-right font-mono tabular-nums">{fmt(lineAmount(l))}</td>
-                  <td className="py-1.5 px-3">
-                    <select
-                      aria-label={`Producto para ${l.codigo}`}
-                      className="bg-bg border border-border rounded px-2 py-1 text-[13px] text-text-primary max-w-[15rem] focus:outline-none focus:border-accent"
-                      value={l.product_id ?? ''}
-                      onChange={(e) => update(l.key, { product_id: e.target.value ? Number(e.target.value) : null })}
-                      disabled={l.ignorar}
-                    >
-                      <option value="">— Sin vincular —</option>
-                      {supplierProducts.length > 0 && (
-                        <optgroup label="De este proveedor">
-                          {supplierProducts.map((p) => (
+                <Fragment key={l.key}>
+                  <tr
+                    className={`border-b border-border/50 ${l.ignorar ? 'opacity-50' : ''} ${badBlock && !l.ignorar ? 'bg-warning/5' : ''}`}
+                  >
+                    <td className="py-1.5 px-3 font-mono">
+                      <span className="flex items-center gap-1.5">
+                        {badBlock && !l.ignorar && <AlertTriangle size={14} className="text-warning shrink-0" aria-label="Bloque que no cuadra" />}
+                        {claveIlegible(l.codigo_original) ? (
+                          <input
+                            aria-label={`Clave correcta de ${l.codigo}`}
+                            title="El OCR no pudo leer algún carácter: escribe la clave como viene en el ticket"
+                            className={`${inputCls.replace('text-right', 'text-left')} w-40`}
+                            type="text"
+                            value={l.codigo ?? ''}
+                            onChange={(e) => update(l.key, { codigo: e.target.value.toUpperCase() })}
+                          />
+                        ) : (
+                          l.codigo
+                        )}
+                        {(l.corregido_a_mano || edited) && (
+                          <PenLine size={13} className="text-text-secondary shrink-0" aria-label={edited ? 'Corregido por ti' : 'Corregido a mano en el ticket'} />
+                        )}
+                      </span>
+                    </td>
+                    <td className="py-1.5 px-3 text-right">
+                      <input
+                        aria-label={`Cajas de ${l.codigo}`}
+                        className={`${inputCls} w-16`}
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={l.cajas ?? ''}
+                        onChange={(e) => update(l.key, { cajas: e.target.value })}
+                      />
+                    </td>
+                    <td className="py-1.5 px-3 text-right">
+                      <input
+                        aria-label={`Precio por caja de ${l.codigo}`}
+                        className={`${inputCls} w-24`}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={l.precio_unitario ?? ''}
+                        onChange={(e) => update(l.key, { precio_unitario: e.target.value })}
+                      />
+                    </td>
+                    <td className="py-1.5 px-3 text-right font-mono tabular-nums">{fmt(lineAmount(l))}</td>
+                    <td className="py-1.5 px-3">
+                      <select
+                        aria-label={`Producto para ${l.codigo}`}
+                        className={selectCls}
+                        value={l.product_id ?? ''}
+                        onChange={(e) => {
+                          if (e.target.value === '__new') {
+                            openCreate(l.key);
+                            return;
+                          }
+                          update(l.key, { product_id: e.target.value ? Number(e.target.value) : null });
+                        }}
+                        disabled={l.ignorar}
+                      >
+                        <option value="">— Sin vincular —</option>
+                        {supplierProducts.length > 0 && (
+                          <optgroup label="De este proveedor">
+                            {supplierProducts.map((p) => (
+                              <option key={p.id} value={p.id}>{p.name}</option>
+                            ))}
+                          </optgroup>
+                        )}
+                        <optgroup label="Otros productos">
+                          {otherProducts.map((p) => (
                             <option key={p.id} value={p.id}>{p.name}</option>
                           ))}
                         </optgroup>
-                      )}
-                      <optgroup label="Otros productos">
-                        {otherProducts.map((p) => (
-                          <option key={p.id} value={p.id}>{p.name}</option>
-                        ))}
-                      </optgroup>
-                    </select>
-                  </td>
-                  <td className="py-1.5 px-3 text-right">
-                    <input
-                      aria-label={`Piezas por caja de ${l.codigo}`}
-                      className={`${inputCls} w-14`}
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={l.unidades_por_caja ?? 1}
-                      onChange={(e) => update(l.key, { unidades_por_caja: e.target.value })}
-                    />
-                  </td>
-                  <td className="py-1.5 px-3 text-right font-mono tabular-nums">{linePieces(l)}</td>
-                  <td className="py-1.5 px-3 whitespace-nowrap">
-                    <span className="flex items-center gap-2">
-                      {estado}
-                      <button
-                        type="button"
-                        onClick={() => update(l.key, { ignorar: !l.ignorar })}
-                        className="text-[11px] text-text-secondary hover:text-text-primary underline-offset-2 hover:underline"
-                      >
-                        {l.ignorar ? 'Incluir' : 'Ignorar'}
-                      </button>
-                    </span>
-                  </td>
-                </tr>
+                        <option value="__new">+ Crear producto nuevo…</option>
+                      </select>
+                    </td>
+                    <td className="py-1.5 px-3 text-right">
+                      <input
+                        aria-label={`Piezas por caja de ${l.codigo}`}
+                        className={`${inputCls} w-14`}
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={l.unidades_por_caja ?? 1}
+                        onChange={(e) => update(l.key, { unidades_por_caja: e.target.value })}
+                      />
+                    </td>
+                    <td className="py-1.5 px-3 text-right font-mono tabular-nums">{linePieces(l)}</td>
+                    <td className="py-1.5 px-3 whitespace-nowrap">
+                      <span className="flex items-center gap-2">
+                        {estado}
+                        <button
+                          type="button"
+                          onClick={() => update(l.key, { ignorar: !l.ignorar })}
+                          className="text-[11px] text-text-secondary hover:text-text-primary underline-offset-2 hover:underline"
+                        >
+                          {l.ignorar ? 'Incluir' : 'Ignorar'}
+                        </button>
+                      </span>
+                    </td>
+                  </tr>
+                  {creatingKey === l.key && (
+                    <tr className="border-b border-border/50 bg-accent/5">
+                      <td colSpan={8} className="py-2 px-3">
+                        {(() => {
+                          const pieces = linePieces(l);
+                          const costPerPiece = pieces > 0 ? lineAmount(l) / pieces : 0;
+                          return (
+                            <form
+                              className="flex flex-wrap items-end gap-2"
+                              onSubmit={(e) => { e.preventDefault(); createProduct(l); }}
+                            >
+                              <div className="flex flex-col gap-1">
+                                <label htmlFor={`new-name-${l.key}`} className={labelCls}>Nombre</label>
+                                <input
+                                  id={`new-name-${l.key}`}
+                                  className={`${inputCls.replace('text-right', 'text-left')} w-56`}
+                                  type="text"
+                                  required
+                                  autoFocus
+                                  value={newName}
+                                  placeholder="Ej. Coca-Cola 2.5 L retornable"
+                                  onChange={(e) => setNewName(e.target.value)}
+                                />
+                              </div>
+                              <div className="flex flex-col gap-1">
+                                <label htmlFor={`new-category-${l.key}`} className={labelCls}>Categoría</label>
+                                <select
+                                  id={`new-category-${l.key}`}
+                                  className={selectCls}
+                                  required
+                                  value={newCategoryId}
+                                  onChange={(e) => setNewCategoryId(e.target.value)}
+                                >
+                                  <option value="">— Elegir —</option>
+                                  {categories.map((c) => (
+                                    <option key={c.id} value={c.id}>{c.name}</option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="flex flex-col gap-1">
+                                <label htmlFor={`new-price-${l.key}`} className={labelCls}>Precio venta / pieza</label>
+                                <input
+                                  id={`new-price-${l.key}`}
+                                  className={`${inputCls} w-24`}
+                                  type="number"
+                                  step="0.01"
+                                  min="0.01"
+                                  required
+                                  value={newSalePrice}
+                                  onChange={(e) => setNewSalePrice(e.target.value)}
+                                />
+                              </div>
+                              <p className="text-xs text-text-secondary py-2">
+                                {pieces > 0
+                                  ? `Costo por pieza según el ticket: ${fmt(costPerPiece)}`
+                                  : 'Indica piezas por caja primero'}
+                              </p>
+                              <button type="submit" disabled={creatingProduct || pieces <= 0} className={primaryBtnCls}>
+                                {creatingProduct ? 'Creando…' : 'Crear producto'}
+                              </button>
+                              <button type="button" onClick={() => setCreatingKey(null)} className={secondaryBtnCls}>
+                                Cancelar
+                              </button>
+                              {createError && <p className="text-xs text-error w-full">{createError}</p>}
+                            </form>
+                          );
+                        })()}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })}
           </tbody>

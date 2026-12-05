@@ -103,7 +103,8 @@ class TicketTextParser
             // La clave puede traer un espacio ("CC2.50LRTP 8"): se toma todo lo que
             // queda antes de los 4 números finales y se le quitan los espacios.
             // El OCR pone "?" o "..." donde no pudo leer un carácter de la clave
-            if (preg_match('/^\s*([A-Z.?][A-Z0-9.\-\/? ]{2,}?)\s+(\d{1,4})\s+(\d{1,3})\s+(' . self::NUM . ')\s+(' . self::NUM . ')\s*$/iu', $line, $m)) {
+            // Cajas/botellas llegan como "10 0" (FreeOCR) o como "10.0" (GLM-OCR)
+            if (preg_match('/^\s*([A-Z.?][A-Z0-9.\-\/? ]{2,}?)\s+(\d{1,4})(?:\s+|\.)(\d{1,3})\s+(' . self::NUM . ')\s+(' . self::NUM . ')\s*$/iu', $line, $m)) {
                 $out['lineas'][] = [
                     'ref' => $ref,
                     'codigo' => strtoupper(str_replace(' ', '', $m[1])),

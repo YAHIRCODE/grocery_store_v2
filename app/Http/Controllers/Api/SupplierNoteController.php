@@ -299,6 +299,9 @@ public function store(Request $request)
     
 public function scan(Request $request, $id, TicketScanner $scanner)
 {
+    // El OCR local (Ollama) puede tardar varios minutos
+    set_time_limit(600);
+
     $note = SupplierNote::with('details')->findOrFail($id);
 
     // "images" son los trozos que manda el navegador ya recortados y ampliados;

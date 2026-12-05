@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
  * verificadas y vinculadas a productos del catálogo.
  *
  * Tres pasos, en este orden:
- *  1. Transcribir (Claude si hay clave, Groq como respaldo).
+ *  1. Transcribir (Ollama local -> Claude -> FreeOCR -> Groq; basta con uno).
  *  2. Verificar las cuentas: cajas × precio = importe en cada línea, y que la
  *     suma de líneas y descuentos cuadre con los totales impresos del ticket.
  *     Un modelo de visión puede inventar números que "cuadran" entre sí, así
@@ -104,8 +104,20 @@ TXT;
             . "No cambies lo que ya cuadraba. Devuelve el JSON completo corregido.";
     }
 
+    /**
+     * Transcribe el ticket con el primer proveedor disponible:
+     * Ollama local -> Claude -> FreeOCR -> Groq.
+     */
     private function transcribir(array $images, string $pista = '', ?string $solo = null): array
     {
+        // OCR local con Ollama (GLM-OCR): primero, porque no tiene costo ni límite
+        if (config('services.ollama.url') && $solo === null) {
+            $json = $this->conOllama($images);
+            if ($json !== null) {
+                return [$json, 'Ollama (GLM-OCR local)'];
+            }
+        }
+
         if (config('services.anthropic.key') && $solo !== 'Groq') {
             $json = $this->decodificar($this->conClaude($images, $pista));
             if ($json !== null) {
@@ -165,8 +177,7 @@ TXT;
     /** FreeOCR.ai devuelve markdown por imagen; se unen los trozos y se interpreta con reglas */
     private function conFreeOcr(array $images): ?array
     {
-        $previas = [];
-        $texto = [];
+        $textos = [];
         foreach ($images as $i => $img) {
             $ext = str_contains($img['mime'], 'png') ? 'png' : (str_contains($img['mime'], 'webp') ? 'webp' : 'jpg');
             $response = Http::timeout(90)->withToken(config('services.freeocr.key'))
@@ -181,9 +192,64 @@ TXT;
                 return null;
             }
 
+            $textos[] = (string) $response->json('text');
+        }
+
+        $this->textoOcr = $this->unirTrozos($textos);
+        $json = TicketTextParser::parse($this->textoOcr);
+        if ($json === null) {
+            Log::warning('FreeOCR leyó el ticket pero no se reconocieron renglones de producto');
+        }
+
+        return $json;
+    }
+
+    /** Ollama local con GLM-OCR (misma máquina): une los trozos y los interpreta con reglas */
+    private function conOllama(array $images): ?array
+    {
+        $textos = [];
+        foreach ($images as $img) {
+            try {
+                $response = Http::connectTimeout(3)->timeout(config('services.ollama.timeout'))
+                    ->post(rtrim(config('services.ollama.url'), '/') . '/api/generate', [
+                        'model' => config('services.ollama.ocr_model'),
+                        'prompt' => 'Text Recognition:',
+                        'images' => [$img['data']],
+                        'stream' => false,
+                        'options' => ['temperature' => 0, 'num_ctx' => 8192],
+                    ]);
+            } catch (\Illuminate\Http\Client\ConnectionException $e) {
+                // Ollama apagado o inalcanzable: no es un error de límite, se sigue con otro proveedor
+                Log::info('Ollama no disponible para OCR');
+                return null;
+            }
+
+            if (!$response->successful()) {
+                Log::warning('OCR Ollama falló', ['status' => $response->status()]);
+                return null;
+            }
+
+            $textos[] = (string) $response->json('response');
+        }
+
+        $this->textoOcr = $this->unirTrozos($textos);
+        $json = TicketTextParser::parse($this->textoOcr);
+        if ($json === null) {
+            Log::warning('Ollama leyó el ticket pero no se reconocieron renglones de producto');
+        }
+
+        return $json;
+    }
+
+    /** Une los textos de cada trozo quitando los primeros renglones repetidos por el traslape */
+    private function unirTrozos(array $textos): string
+    {
+        $previas = [];
+        $texto = [];
+        foreach ($textos as $t) {
             // Los trozos se traslapan: se omiten los primeros renglones que ya
             // aparecieron al final del trozo anterior
-            $lineas = preg_split('/\R/u', (string) $response->json('text'));
+            $lineas = preg_split('/\R/u', (string) $t);
             $cola = array_slice($previas, -8);
             $inicio = 0;
             while ($inicio < min(8, count($lineas)) && (trim($lineas[$inicio]) === '' || in_array(trim($lineas[$inicio]), $cola, true))) {
@@ -194,13 +260,7 @@ TXT;
             $previas = array_map('trim', array_filter($nuevas, fn ($l) => trim($l) !== ''));
         }
 
-        $this->textoOcr = implode("\n", $texto);
-        $json = TicketTextParser::parse($this->textoOcr);
-        if ($json === null) {
-            Log::warning('FreeOCR leyó el ticket pero no se reconocieron renglones de producto');
-        }
-
-        return $json;
+        return implode("\n", $texto);
     }
 
     private function conGroq(array $images, string $pista = ''): ?string

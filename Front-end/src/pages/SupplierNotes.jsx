@@ -339,6 +339,7 @@ export default function SupplierNotes() {
                     products={catalog}
                     onApply={applyTicket}
                     onDiscard={() => setScanResult(null)}
+                    onProductCreated={(p) => setCatalog((c) => [...c, p])}
                   />
                 )}
 
