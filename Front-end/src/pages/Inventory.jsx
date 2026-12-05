@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Tags, Download, Plus, ChevronDown, Pencil, Trash2, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import api from '../services/api';
 import { formatMoney as fmt } from '../utils/format';
+import { currentDataState, productsFixture, categoriesFixture } from '../dev/breakFixtures';
 
 
 const getStockStatus = (product) => {
@@ -41,6 +42,13 @@ export default function Inventory() {
     setLoading(true);
     setLoadError('');
     try {
+      const dataState = currentDataState();
+      if (dataState !== 'demo') {
+        // Datos de /break-ui: no dependen del rol ni de la API.
+        setProducts(productsFixture(dataState));
+        setCategories(categoriesFixture(dataState));
+        return;
+      }
       const [prodRes, catRes] = await Promise.all([
         api.get('/products'),
         api.get('/categories'),

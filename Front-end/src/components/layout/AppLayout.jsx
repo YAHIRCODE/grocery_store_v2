@@ -3,6 +3,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '../../context/useAuth';
 import Sidebar from './Sidebar';
+import DataToggle from '../../dev/DataToggle';
 
 export default function AppLayout() {
   const { user, loading } = useAuth();
@@ -41,6 +42,7 @@ export default function AppLayout() {
       <main className={`ml-0 min-h-screen transition-all duration-200 ${collapsed ? 'md:ml-0' : 'md:ml-60'}`}>
         <Outlet />
       </main>
+      {import.meta.env.DEV && <DataToggle />}
     </div>
   );
 }

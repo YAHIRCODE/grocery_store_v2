@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { formatMoney as fmt, formatTime } from '../utils/format';
+import { currentDataState, productsFixture, cartFixture } from '../dev/breakFixtures';
 
 const PAYMENT_METHODS = [
   { key: 'cash', label: 'Efectivo', icon: Banknote },
@@ -32,7 +33,7 @@ export default function PointOfSale() {
 
   const [catalog, setCatalog] = useState([]);
   const [catalogError, setCatalogError] = useState(false);
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => cartFixture(currentDataState()) ?? []);
   const [lastLineId, setLastLineId] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [cashAmount, setCashAmount] = useState('');
@@ -59,7 +60,7 @@ export default function PointOfSale() {
 
   const loadCatalog = () =>
     api.get('/products')
-      .then((res) => { setCatalog(Array.isArray(res.data) ? res.data : []); setCatalogError(false); })
+      .then((res) => { setCatalog(productsFixture(currentDataState()) ?? (Array.isArray(res.data) ? res.data : [])); setCatalogError(false); })
       .catch(() => setCatalogError(true));
 
   useEffect(() => {
