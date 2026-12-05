@@ -56,7 +56,7 @@ export default function Dashboard() {
   const grossMargin = totalRevenue > 0 ? Math.round((grossProfit / totalRevenue) * 100) : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="p-8 space-y-6">
       <div>
         <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">
           Bienvenido, {user?.employee?.first_name || user?.name}

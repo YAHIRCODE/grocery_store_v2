@@ -21,9 +21,40 @@
   --color-error: #ffb4ab;
 }
 
+/*
+ * Modo claro: se activa poniendo data-theme="light" en <html> (ver
+ * Sidebar.jsx). Solo redefine los mismos tokens --color-* de arriba, así
+ * que cada clase bg-bg / text-on-surface / border-border / etc. que ya
+ * existe en toda la app cambia de valor automáticamente sin tocar componentes.
+ *
+ * --color-white también se sobreescribe a propósito: el texto de toda la
+ * app usa el literal `text-white` de Tailwind (no un token semántico), así
+ * que sin esto el texto quedaría blanco sobre fondo blanco en modo claro.
+ * Efecto secundario menor: los pocos `bg-white`/`border-white` decorativos
+ * (perilla de un switch, líneas divisoras en Reportes) también oscurecen.
+ *
+ * --color-error también se ajusta: el rojo #ffb4ab está pensado para leerse
+ * sobre fondo oscuro (contraste ~1.7:1 sobre blanco, muy por debajo del
+ * mínimo de accesibilidad de 4.5:1) y se usa en 153 lugares (badges de
+ * stock agotado, mensajes de error, deudas vencidas), así que sin esto
+ * quedaría casi ilegible en modo claro.
+ */
+:root[data-theme="light"] {
+  --color-bg: #F7F8FA;
+  --color-surface: #FFFFFF;
+  --color-border: #E2E4E9;
+  --color-on-surface: #1A1D23;
+  --color-text-secondary: #6B7280;
+  --color-structural: #EEF0F3;
+  --color-accent: #0D9488;
+  --color-error: #DC2626;
+
+  --color-white: #1A1D23;
+}
+
 body {
   margin: 0;
   background-color: var(--color-bg);
-  color: #E5E9EE;
+  color: var(--color-on-surface);
   font-family: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
 }

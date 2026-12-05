@@ -109,7 +109,7 @@ export default function Inventory() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="p-8 space-y-6">
       <div className="flex justify-between items-end">
         <div>
           <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-white mb-1">Catálogo de Inventario</h1>

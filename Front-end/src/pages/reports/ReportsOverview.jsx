@@ -35,7 +35,7 @@ export default function ReportsOverview() {
   const totalRevenue = data?.ventasHoyTotal || 0;
 
   const downloadReport = (format) => {
-    const url = `http://localhost:8000/api/reportes/dashboard/${format}`;
+    const url = `http://localhost:8001/api/reportes/dashboard/${format}`;
     window.open(url, '_blank');
   };
 

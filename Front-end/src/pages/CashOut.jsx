@@ -69,7 +69,7 @@ export default function CashOut() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="p-8 max-w-4xl mx-auto space-y-6">
       <div className="flex justify-between items-end border-b border-border pb-3">
         <div>
           <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Corte de Caja</h2>
@@ -202,7 +202,7 @@ function OpenTurn({ initialMessage }) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="p-8 max-w-4xl mx-auto space-y-6">
       <div className="flex justify-between items-end border-b border-border pb-3">
         <div>
           <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Corte de Caja</h2>

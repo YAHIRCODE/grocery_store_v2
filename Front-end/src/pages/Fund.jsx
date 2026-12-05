@@ -69,7 +69,7 @@ export default function Fund() {
   const usagePct = definedAmount > 0 ? Math.min(100, ((definedAmount - balance) / definedAmount) * 100) : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="p-8 space-y-6">
       <div className="flex justify-between items-end">
         <div>
           <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Fondo de Pago a Proveedores</h2>
@@ -77,7 +77,7 @@ export default function Fund() {
         </div>
         <div className="flex space-x-3">
           <a
-            href="http://localhost:8000/api/reportes/dashboard/csv"
+            href="http://localhost:8001/api/reportes/dashboard/csv"
             target="_blank"
             rel="noopener noreferrer"
             className="px-4 py-2 border border-border text-white text-[12px] leading-[16px] tracking-widest uppercase font-bold rounded hover:border-accent hover:text-accent transition-colors flex items-center"

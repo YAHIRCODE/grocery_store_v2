@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import {
@@ -31,15 +31,24 @@ const NAV_ITEMS = [
   { to: '/admin', label: 'Administración', icon: Settings, roles: ['Administrador'] },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ collapsed }) {
   const { user, logout } = useAuth();
   const roleName = user?.role?.name;
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('theme') !== 'light');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+    localStorage.setItem('theme', darkMode ? 'dark' : 'light');
+  }, [darkMode]);
 
   const visibleItems = NAV_ITEMS.filter((item) => item.roles.includes(roleName));
 
   return (
-    <nav className="hidden md:flex flex-col h-screen w-60 bg-surface border-r border-border fixed left-0 top-0 z-20">
+    <nav
+      className={`hidden md:flex flex-col h-screen w-60 bg-surface border-r border-border fixed left-0 top-0 z-20 transition-transform duration-200 ${
+        collapsed ? '-translate-x-full' : 'translate-x-0'
+      }`}
+    >
       {/* Header */}
       <div className="px-5 py-5 border-b border-border">
         <div className="flex items-center gap-3">
