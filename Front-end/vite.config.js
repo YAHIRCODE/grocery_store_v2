@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 // Cabeceras de seguridad para el servidor de dev/preview de Vite: el
-// SecureHeadersMiddleware de Laravel solo cubre localhost:8000, y ZAP
+// SecureHeadersMiddleware de Laravel solo cubre localhost:8001, y ZAP
 // escanea también localhost:5173 (donde vive el HTML real que el usuario
 // visita), así que necesitan aplicarse aquí por separado.
 const securityHeaders = {

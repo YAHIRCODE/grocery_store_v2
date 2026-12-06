@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { AlertTriangle, Clock, CheckCircle, DollarSign, Search, X, CreditCard } from 'lucide-react';
 import api from '../../services/api';
+import { effectiveStatus, formatDate, daysUntil } from '../../utils/debts';
+import { formatMoney as fmt } from '../../utils/format';
 
-const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 const STATUS_STYLE = {
-  pending: { label: 'Pendiente', className: 'bg-structural text-text-secondary border border-border', dot: 'bg-text-secondary' },
+  pending: { label: 'Pendiente', className: 'bg-warning/10 text-warning border border-warning/30', dot: 'bg-warning' },
   overdue: { label: 'Vencido', className: 'bg-error/10 text-error border border-error/30', dot: 'bg-error' },
-  paid: { label: 'Pagado', className: 'bg-accent/10 text-accent border border-accent/30', dot: 'bg-accent' },
+  paid: { label: 'Pagado', className: 'bg-success/10 text-success border border-success/30', dot: 'bg-success' },
 };
 
 export default function ClientDebts() {
@@ -22,7 +23,7 @@ export default function ClientDebts() {
     setLoading(true);
     try {
       const res = await api.get('/client-debts');
-      setDebts(res.data?.data || []);
+      setDebts((res.data?.data || []).map((d) => ({ ...d, status: effectiveStatus(d) })));
     } catch {
       setDebts([]);
     } finally {
@@ -52,13 +53,13 @@ export default function ClientDebts() {
     <div className="space-y-6">
       <div className="flex items-end justify-between">
         <div>
-          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Deudas de Clientes</h2>
+          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary">Deudas de Clientes</h2>
           <p className="text-sm text-text-secondary mt-1">Historial de créditos, pagos y seguimiento de saldos.</p>
         </div>
         <div className="relative">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
-            className="bg-bg border border-border rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary/50 w-64"
+            className="bg-bg border border-border rounded-lg pl-9 pr-4 py-2 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary w-64"
             placeholder="Buscar cliente, ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -69,16 +70,16 @@ export default function ClientDebts() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Pendiente</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Pendiente</span>
             <Clock size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(totalPending)}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{fmt(totalPending)}</div>
           <div className="text-sm text-text-secondary mt-1">{debts.filter((d) => d.status === 'pending').length} deudas</div>
         </div>
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-error transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Vencido</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Vencido</span>
             <AlertTriangle size={20} className="text-error" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-error">{fmt(totalOverdue)}</div>
@@ -87,19 +88,19 @@ export default function ClientDebts() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Cobrado</span>
-            <CheckCircle size={20} className="text-accent" />
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Cobrado</span>
+            <CheckCircle size={20} className="text-success" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-accent">{fmt(totalPaid)}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-success">{fmt(totalPaid)}</div>
           <div className="text-sm text-text-secondary mt-1">{debts.filter((d) => d.status === 'paid').length} deudas saldadas</div>
         </div>
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Total Deudas</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Total Deudas</span>
             <DollarSign size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{debts.length}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{debts.length}</div>
           <div className="text-sm text-text-secondary mt-1">Deudas registradas</div>
         </div>
       </div>
@@ -116,8 +117,8 @@ export default function ClientDebts() {
             onClick={() => setFilter(f.key)}
             className={`px-4 py-1.5 rounded text-[12px] leading-[16px] tracking-widest uppercase font-bold transition-colors ${
               filter === f.key
-                ? 'bg-structural/30 text-white shadow-sm'
-                : 'text-text-secondary hover:text-white'
+                ? 'bg-structural/30 text-text-primary shadow-sm'
+                : 'text-text-secondary hover:text-text-primary'
             }`}
           >
             {f.label}
@@ -131,7 +132,7 @@ export default function ClientDebts() {
         </div>
       ) : (
         <div className="bg-surface rounded-xl border border-border overflow-hidden">
-          <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">
+          <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">
             <div className="col-span-3">Cliente</div>
             <div className="col-span-2">Vencimiento</div>
             <div className="col-span-3">Progreso de Pago</div>
@@ -154,9 +155,7 @@ export default function ClientDebts() {
               const remaining = Number(d.balance_due || 0);
               const paid = original - remaining;
               const pct = original > 0 ? Math.round(((original - remaining) / original) * 100) : (d.status === 'paid' ? 100 : 0);
-              const today = new Date();
-              const dueDate = new Date(d.due_date);
-              const daysUntilDue = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+              const daysUntilDue = daysUntil(d.due_date) ?? 0;
               const isUrgent = d.status === 'overdue' || (d.status === 'pending' && daysUntilDue <= 7 && daysUntilDue >= 0);
 
               return (
@@ -167,14 +166,14 @@ export default function ClientDebts() {
                 >
                   <div className="grid grid-cols-12 gap-4 items-center">
                     <div className="col-span-3">
-                      <div className="text-sm text-white font-medium truncate">{clientName}</div>
+                      <div className="text-sm text-text-primary font-medium truncate">{clientName}</div>
                       <div className="text-xs text-text-secondary font-mono">Deuda #{d.id}</div>
                     </div>
                     <div className="col-span-2">
-                      <div className="font-mono text-sm text-text-secondary">{d.due_date}</div>
+                      <div className="text-sm text-text-secondary">{formatDate(d.due_date)}</div>
                       {d.status !== 'paid' && (
-                        <div className={`text-xs font-mono ${daysUntilDue < 0 ? 'text-error' : daysUntilDue <= 7 ? 'text-error' : 'text-text-secondary'}`}>
-                          {daysUntilDue < 0 ? `${Math.abs(daysUntilDue)} días vencido` : `${daysUntilDue} días restantes`}
+                        <div className={`text-xs font-mono ${daysUntilDue < 0 ? 'text-error' : daysUntilDue <= 7 ? 'text-warning' : 'text-text-secondary'}`}>
+                          {daysUntilDue < 0 ? `Vencida hace ${Math.abs(daysUntilDue)} ${Math.abs(daysUntilDue) === 1 ? 'día' : 'días'}` : daysUntilDue === 0 ? 'Vence hoy' : `Faltan ${daysUntilDue} ${daysUntilDue === 1 ? 'día' : 'días'}`}
                         </div>
                       )}
                     </div>
@@ -188,7 +187,7 @@ export default function ClientDebts() {
                           <div className="w-full bg-border rounded-full h-2 overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all duration-500 ${
-                                d.status === 'paid' ? 'bg-accent' : pct >= 50 ? 'bg-accent' : pct > 0 ? 'bg-text-secondary' : 'bg-error'
+                                d.status === 'paid' ? 'bg-success' : pct > 0 ? 'bg-warning' : 'bg-error'
                               }`}
                               style={{ width: `${d.status === 'paid' ? 100 : Math.max(pct, 2)}%` }}
                             />
@@ -197,7 +196,7 @@ export default function ClientDebts() {
                       </div>
                     </div>
                     <div className="col-span-2 text-right">
-                      <div className={`font-mono text-sm font-bold ${d.status === 'paid' ? 'text-accent' : 'text-error'}`}>
+                      <div className={`font-mono text-sm font-bold ${d.status === 'paid' ? 'text-success' : 'text-error'}`}>
                         {fmt(remaining)}
                       </div>
                       <div className="text-[11px] text-text-secondary">de {fmt(original)}</div>
@@ -278,17 +277,17 @@ function PayModal({ debt, onClose, onPaid }) {
       <div className="relative bg-bg border border-border rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
         <div className="px-6 py-4 border-b border-border flex justify-between items-center">
           <div>
-            <h3 className="text-[24px] leading-[32px] font-semibold text-white">Registrar Pago</h3>
+            <h3 className="text-[24px] leading-[32px] font-semibold text-text-primary">Registrar Pago</h3>
             <p className="text-sm text-text-secondary mt-1">{clientName} — Deuda #{debt.id}</p>
           </div>
-          <button onClick={onClose} className="text-text-secondary hover:text-white transition-colors"><X size={24} /></button>
+          <button onClick={onClose} className="text-text-secondary hover:text-text-primary transition-colors"><X size={24} /></button>
         </div>
 
         <form onSubmit={handlePay} className="p-6 space-y-5">
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-surface border border-border rounded-lg p-4">
               <div className="text-[11px] leading-[14px] tracking-widest uppercase font-bold text-text-secondary mb-1">Original</div>
-              <div className="font-mono text-xl text-white">{fmt(original)}</div>
+              <div className="font-mono text-xl text-text-primary">{fmt(original)}</div>
             </div>
             <div className="bg-surface border border-border rounded-lg p-4">
               <div className="text-[11px] leading-[14px] tracking-widest uppercase font-bold text-text-secondary mb-1">Pendiente</div>
@@ -299,10 +298,10 @@ function PayModal({ debt, onClose, onPaid }) {
           <div>
             <div className="flex justify-between items-center mb-1">
               <span className="text-[11px] tracking-widest uppercase font-bold text-text-secondary">Progreso Actual</span>
-              <span className="font-mono text-sm text-accent">{paidPct}%</span>
+              <span className="font-mono text-sm text-success">{paidPct}%</span>
             </div>
             <div className="w-full bg-border rounded-full h-3 overflow-hidden">
-              <div className="bg-accent h-full rounded-full transition-all" style={{ width: `${paidPct}%` }} />
+              <div className="bg-success h-full rounded-full transition-all" style={{ width: `${paidPct}%` }} />
             </div>
           </div>
 
@@ -311,7 +310,7 @@ function PayModal({ debt, onClose, onPaid }) {
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary font-mono text-lg">$</span>
               <input
-                className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-4 text-2xl font-mono text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary/50"
+                className="w-full bg-bg border border-border rounded-lg pl-10 pr-4 py-4 text-2xl font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
                 type="number"
                 step="0.01"
                 min="0.01"
@@ -335,16 +334,16 @@ function PayModal({ debt, onClose, onPaid }) {
               <div className="text-[11px] tracking-widest uppercase font-bold text-text-secondary mb-2">Vista Previa</div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-text-secondary">Saldo después del pago:</span>
-                <span className={`font-mono text-lg font-bold ${newBalance <= 0 ? 'text-accent' : 'text-white'}`}>
+                <span className={`font-mono text-lg font-bold ${newBalance <= 0 ? 'text-success' : 'text-text-primary'}`}>
                   {fmt(Math.max(newBalance, 0))}
                 </span>
               </div>
               <div className="flex justify-between items-center mt-1">
                 <span className="text-sm text-text-secondary">Progreso:</span>
-                <span className="font-mono text-sm text-accent">{newPct}%</span>
+                <span className="font-mono text-sm text-success">{newPct}%</span>
               </div>
               <div className="w-full bg-border rounded-full h-2 mt-2 overflow-hidden">
-                <div className={`h-full rounded-full transition-all ${newBalance <= 0 ? 'bg-accent' : newPct >= 50 ? 'bg-accent' : 'bg-text-secondary'}`} style={{ width: `${newPct}%` }} />
+                <div className={`h-full rounded-full transition-all ${newBalance <= 0 ? 'bg-success' : newPct > 0 ? 'bg-warning' : 'bg-text-secondary'}`} style={{ width: `${newPct}%` }} />
               </div>
             </div>
           )}
@@ -354,11 +353,11 @@ function PayModal({ debt, onClose, onPaid }) {
           )}
 
           {success && (
-            <div className="text-sm text-accent bg-accent/10 border border-accent/30 rounded-lg px-4 py-3">{success}</div>
+            <div className="text-sm text-success bg-success/10 border border-success/30 rounded-lg px-4 py-3">{success}</div>
           )}
 
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded border border-border text-text-secondary hover:text-white hover:border-text-secondary transition-colors text-[12px] leading-[16px] tracking-widest uppercase font-bold">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded border border-border text-text-secondary hover:text-text-primary hover:border-text-secondary transition-colors text-[12px] leading-[16px] tracking-widest uppercase font-bold">
               Cancelar
             </button>
             <button

@@ -2,6 +2,15 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Store, User, Lock, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
+import { homeFor } from '../utils/roles';
+
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+const DEMO_PASSWORD = 'demo1234';
+const DEMO_ACCOUNTS = [
+  { label: 'Administrador', email: 'admin.demo@abarroteskaty.test' },
+  { label: 'Cajero', email: 'cajero.demo@abarroteskaty.test' },
+  { label: 'Almacenista', email: 'almacen.demo@abarroteskaty.test' },
+];
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -11,13 +20,15 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(e, credentials) {
+    if (e) e.preventDefault();
+    const submitEmail = credentials?.email ?? email;
+    const submitPassword = credentials?.password ?? password;
     setError('');
     setLoading(true);
     try {
-      await login(email, password);
-      navigate('/dashboard');
+      const loggedUser = await login(submitEmail, submitPassword);
+      navigate(homeFor(loggedUser));
     } catch {
       setError('Correo o contraseña incorrectos');
     } finally {
@@ -25,8 +36,14 @@ export default function Login() {
     }
   }
 
+  function handleDemoLogin(account) {
+    setEmail(account.email);
+    setPassword(DEMO_PASSWORD);
+    handleSubmit(null, { email: account.email, password: DEMO_PASSWORD });
+  }
+
   return (
-    <div className="bg-bg text-white min-h-screen flex items-center justify-center antialiased overflow-hidden relative">
+    <div className="bg-bg text-text-primary min-h-screen flex items-center justify-center antialiased overflow-hidden relative">
       {/* Background Texture */}
       <div
         className="absolute inset-0 z-0 pointer-events-none opacity-20"
@@ -46,7 +63,7 @@ export default function Login() {
             </div>
             <h1 className="text-[32px] leading-[40px] font-bold text-accent tracking-tight">Abarrotes Katy</h1>
             <div className="flex flex-col gap-1 mt-2">
-              <h2 className="text-[20px] leading-[28px] font-semibold text-white">Bienvenido</h2>
+              <h2 className="text-[20px] leading-[28px] font-semibold text-text-primary">Bienvenido</h2>
               <p className="text-[14px] leading-[20px] text-text-secondary">Inicia sesión para gestionar tu tienda</p>
             </div>
           </div>
@@ -67,7 +84,7 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full bg-bg border border-border text-white rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary/50"
+                  className="w-full bg-bg border border-border text-text-primary rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
                   placeholder="manager@abarroteskaty.com"
                 />
               </div>
@@ -92,7 +109,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full bg-bg border border-border text-white rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary/50"
+                  className="w-full bg-bg border border-border text-text-primary rounded-lg pl-[40px] pr-3 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary"
                   placeholder="••••••••"
                 />
               </div>
@@ -114,11 +131,34 @@ export default function Login() {
             </div>
           </form>
 
+          {/* Demo accounts */}
+          {DEMO_MODE && (
+            <div className="border border-border rounded-lg bg-bg p-4 flex flex-col gap-3">
+              <div>
+                <h3 className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Cuentas de demostración</h3>
+                <p className="text-sm text-text-secondary mt-1">Elige un rol para entrar. Los datos se reinician cada noche.</p>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <button
+                    key={account.email}
+                    type="button"
+                    onClick={() => handleDemoLogin(account)}
+                    disabled={loading}
+                    className="py-2 px-2 border border-border rounded text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-primary hover:border-accent hover:text-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors disabled:opacity-50"
+                  >
+                    {account.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Footer */}
           <div className="mt-4 text-center border-t border-border pt-4">
             <p className="text-sm text-text-secondary">
               ¿Problemas para iniciar sesión?{' '}
-              <a href="#" className="text-text-secondary hover:text-white transition-colors underline underline-offset-2">
+              <a href="#" className="text-text-secondary hover:text-text-primary transition-colors underline underline-offset-2">
                 Contacta al administrador.
               </a>
             </p>

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ProductSupplierCode extends Model
 {
     use HasFactory;
-    protected $fillable = ['product_id', 'supplier_id', 'code'];
+    protected $fillable = ['product_id', 'supplier_id', 'code', 'units_per_package'];
 
     public function product(): BelongsTo
     {
