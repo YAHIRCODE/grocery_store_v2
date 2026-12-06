@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Download, Plus, CheckCircle, Shield, X } from 'lucide-react';
-import api from '../services/api';
+import api, { BASE_URL } from '../services/api';
 
 export default function Fund() {
   const [fund, setFund] = useState(null);
@@ -77,7 +77,7 @@ export default function Fund() {
         </div>
         <div className="flex space-x-3">
           <a
-            href="http://localhost:8000/api/reportes/dashboard/csv"
+            href={`${BASE_URL}/api/reportes/dashboard/csv`}
             target="_blank"
             rel="noopener noreferrer"
             className="px-4 py-2 border border-border text-white text-[12px] leading-[16px] tracking-widest uppercase font-bold rounded hover:border-accent hover:text-accent transition-colors flex items-center"
