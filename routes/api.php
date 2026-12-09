@@ -46,6 +46,7 @@ Route::middleware(['auth:sanctum', 'role:Cajero,Administrador'])->group(function
     Route::apiResource('sales', SaleController::class);
     Route::post('sales/{id}/cancel', [SaleController::class, 'cancel']);
     Route::post('sales/group/{saleGroupId}/cancel', [SaleController::class, 'cancelGroup']);
+    Route::post('sales/group/{saleGroupId}/add-items', [SaleController::class, 'addItems']);
     Route::patch('sales/group/{saleGroupId}/client', [SaleController::class, 'updateClient']);
 });
 
