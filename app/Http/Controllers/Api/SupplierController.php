@@ -48,9 +48,12 @@ public function index()
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
-        $supplier = Supplier::with('debts')->findOrFail($id);
+        // El Almacenista puede leer proveedores, pero las deudas son solo del Administrador.
+        $supplier = Supplier::query()
+            ->when($request->user()?->isAdmin(), fn ($q) => $q->with('debts'))
+            ->findOrFail($id);
         return response()->json([
             'message' => 'Proveedor encontrado',
             'data' => $supplier

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Users, CreditCard, Search, AlertTriangle } from 'lucide-react';
 import api from '../../services/api';
+import { formatMoney as fmt } from '../../utils/format';
 
-const fmt = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
 export default function ClientsReport() {
   const [clients, setClients] = useState([]);
@@ -34,13 +34,13 @@ export default function ClientsReport() {
     <div className="space-y-6">
       <div className="flex items-end justify-between">
         <div>
-          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Reporte de Clientes</h2>
+          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary">Reporte de Clientes</h2>
           <p className="text-sm text-text-secondary mt-1">{clients.length} clientes registrados con historial de deudas.</p>
         </div>
         <div className="relative">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
-            className="bg-bg border border-border rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary/50 w-64"
+            className="bg-bg border border-border rounded-lg pl-9 pr-4 py-2 text-sm text-text-primary focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-text-secondary w-64"
             placeholder="Buscar cliente..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -51,16 +51,16 @@ export default function ClientsReport() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Total Clientes</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Total Clientes</span>
             <Users size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{clients.length}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{clients.length}</div>
           <div className="text-sm text-text-secondary mt-1">Clientes registrados</div>
         </div>
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-error transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Con Deuda</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Con Deuda</span>
             <AlertTriangle size={20} className="text-error group-hover:text-error transition-colors" />
           </div>
           <div className="font-mono text-[32px] leading-[40px] tracking-tight text-error">{clientsWithDebt}</div>
@@ -69,10 +69,10 @@ export default function ClientsReport() {
 
         <div className="bg-surface p-4 rounded-lg border border-border hover:border-accent transition-colors group">
           <div className="flex justify-between items-start mb-3">
-            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural">Deuda Total</span>
+            <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label">Deuda Total</span>
             <CreditCard size={20} className="text-text-secondary group-hover:text-accent transition-colors" />
           </div>
-          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-white">{fmt(totalDebt)}</div>
+          <div className="font-mono text-[32px] leading-[40px] tracking-tight text-text-primary">{fmt(totalDebt)}</div>
           <div className="text-sm text-text-secondary mt-1">Crédito otorgado: {fmt(totalCredit)}</div>
         </div>
       </div>
@@ -83,7 +83,7 @@ export default function ClientsReport() {
         </div>
       ) : (
         <div className="bg-surface rounded-xl border border-border overflow-hidden">
-          <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-structural border-b border-border">
+          <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-label border-b border-border">
             <div className="col-span-3">Cliente</div>
             <div className="col-span-2">Teléfono</div>
             <div className="col-span-2">Email</div>
@@ -106,21 +106,21 @@ export default function ClientsReport() {
                   className="grid grid-cols-12 gap-4 px-6 py-4 border-b border-border/50 hover:bg-border/20 transition-colors items-center"
                 >
                   <div className="col-span-3">
-                    <div className="text-sm text-white font-medium truncate">{c.first_name} {c.last_name}</div>
+                    <div className="text-sm text-text-primary font-medium truncate">{c.first_name} {c.last_name}</div>
                     <div className="text-xs text-text-secondary">ID: {c.id}</div>
                   </div>
                   <div className="col-span-2 text-sm text-text-secondary font-mono">{c.phone || '—'}</div>
                   <div className="col-span-2 text-sm text-text-secondary truncate">{c.email || '—'}</div>
                   <div className="col-span-1 text-right font-mono text-sm text-text-secondary">{fmt(c.credit_limit)}</div>
-                  <div className="col-span-1 text-right font-mono text-sm text-white">{c.debts_count || 0}</div>
+                  <div className="col-span-1 text-right font-mono text-sm text-text-primary">{c.debts_count || 0}</div>
                   <div className="col-span-1 text-right font-mono text-sm text-error font-bold">{fmt(debtTotal)}</div>
                   <div className="col-span-2 text-center">
                     {debtTotal === 0 ? (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-accent/10 text-accent border border-accent/30">Al Corriente</span>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-success/10 text-success border border-success/30">Al Corriente</span>
                     ) : hasOverdue ? (
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-error/10 text-error border border-error/30">Vencido</span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-structural text-text-secondary border border-border">Pendiente</span>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-warning/10 text-warning border border-warning/30">Pendiente</span>
                     )}
                   </div>
                 </div>

@@ -95,9 +95,15 @@ Route::middleware(['auth:sanctum', 'role:Cajero,Administrador'])->group(function
     Route::post('client-debts/{id}/pay', [ClientDebtController::class, 'pay']);
 });
 
-// Proveedores y deudas
+// Proveedores: el Almacenista solo puede leerlos (los necesita para registrar notas de proveedor)
+Route::middleware(['auth:sanctum', 'role:Administrador,Almacenista'])->group(function () {
+    Route::get('suppliers', [SupplierController::class, 'index']);
+    Route::get('suppliers/{supplier}', [SupplierController::class, 'show']);
+});
+
+// Proveedores (escritura) y deudas: solo Administrador
 Route::middleware(['auth:sanctum', 'role:Administrador'])->group(function () {
-    Route::apiResource('suppliers', SupplierController::class);
+    Route::apiResource('suppliers', SupplierController::class)->except(['index', 'show']);
     Route::apiResource('supplier-debts', SupplierDebtController::class);
 });
 
@@ -128,7 +134,8 @@ Route::middleware(['auth:sanctum', 'role:Administrador,Almacenista,Cajero'])->gr
     Route::post('supplier-notes', [SupplierNoteController::class, 'store']);
     Route::put('supplier-notes/{id}', [SupplierNoteController::class, 'update']);
     Route::delete('supplier-notes/{id}', [SupplierNoteController::class, 'destroy']);
-    Route::post('supplier-notes/{id}/scan', [SupplierNoteController::class, 'scan']);
+    Route::post('supplier-notes/{id}/scan', [SupplierNoteController::class, 'scan'])->middleware('throttle:6,1');
+    Route::post('supplier-notes/{id}/scan-ejemplo', [SupplierNoteController::class, 'scanEjemplo']);
     Route::put('supplier-notes/{id}/confirm', [SupplierNoteController::class, 'confirm']);
     Route::put('supplier-notes/{id}/pay', [SupplierNoteController::class, 'pay']);
 });

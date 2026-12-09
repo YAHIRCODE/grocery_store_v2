@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
+import { homeFor } from './utils/roles';
 import AppLayout from './components/layout/AppLayout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -28,6 +30,12 @@ import DebtsReport from './pages/reports/DebtsReport';
 import AdminLayout from './pages/admin/AdminLayout';
 import Employees from './pages/admin/Employees';
 import Roles from './pages/admin/Roles';
+
+function HomeRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  return <Navigate to={user ? homeFor(user) : '/login'} replace />;
+}
 
 function App() {
   return (
@@ -67,7 +75,7 @@ function App() {
               <Route path="roles" element={<Roles />} />
             </Route>
           </Route>
-          <Route path="/" element={<Navigate to="/dashboard" />} />
+          <Route path="/" element={<HomeRedirect />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

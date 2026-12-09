@@ -23,9 +23,27 @@ return [
     ],
 
 
+    // OCR local con Ollama (modelo GLM-OCR): corre en la misma máquina, sin costo por uso
+    'ollama' => [
+        'url' => env('OLLAMA_URL'),
+        'ocr_model' => env('OLLAMA_OCR_MODEL', 'glm-ocr'),
+        'timeout' => (int) env('OLLAMA_TIMEOUT', 300),
+    ],
+
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_OCR_MODEL', 'claude-sonnet-5-5'),
+    ],
+
+    // OCR de texto (https://freeocr.ai): ~$0.002 por imagen
+    'freeocr' => [
+        'key' => env('FREEOCR_API_KEY'),
+    ],
+
     'groq' => [
-    'key' => env('GROQ_API_KEY'),
-],
+        'key' => env('GROQ_API_KEY'),
+        'vision_model' => env('GROQ_VISION_MODEL', 'qwen/qwen3.8-27b'),
+    ],
 
 
     'ses' => [

@@ -68,6 +68,32 @@ class SupplierTest extends TestCase
             ->assertJsonStructure(['message', 'data']);
     }
 
+    public function test_show_supplier_includes_debts_for_admin(): void
+    {
+        $supplier = $this->createSupplier();
+        SupplierDebt::factory()->create(['supplier_id' => $supplier->id]);
+
+        $this->getJson("/api/suppliers/{$supplier->id}")
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data.debts');
+    }
+
+    public function test_show_supplier_hides_debts_from_almacenista(): void
+    {
+        $supplier = $this->createSupplier();
+        SupplierDebt::factory()->create(['supplier_id' => $supplier->id]);
+
+        $almacenista = \App\Models\User::factory()->create([
+            'role_id' => \App\Models\Role::where('name', 'Almacenista')->value('id'),
+        ]);
+
+        $this->actingAs($almacenista)
+            ->getJson("/api/suppliers/{$supplier->id}")
+            ->assertStatus(200)
+            ->assertJsonPath('data.id', $supplier->id)
+            ->assertJsonMissingPath('data.debts');
+    }
+
     public function test_update_supplier(): void
     {
         $supplier = $this->createSupplier();

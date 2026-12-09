@@ -57,7 +57,7 @@ class ReportController extends Controller
             $f = Carbon::today()->subDays($i);
             $serie[] = [
                 'fecha' => $f->format('d/m/Y'),
-                'etiqueta' => $f->format('d M'),
+                'etiqueta' => $f->locale('es')->translatedFormat('d M'),
                 'total' => (float) ($ventasPorDia[$f->format('Y-m-d')] ?? 0),
             ];
         }

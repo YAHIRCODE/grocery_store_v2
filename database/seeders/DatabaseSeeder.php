@@ -15,11 +15,21 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // En modo demo se siembra solo el conjunto ficticio de la demo pública.
+        if (config('app.demo')) {
+            $this->call(DemoSeeder::class);
+
+            return;
+        }
+
         // User::factory(10)->create();
 
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Administrador y Almacenista de prueba (contraseña: password)
+        $this->call(RoleTestUsersSeeder::class);
     }
 }

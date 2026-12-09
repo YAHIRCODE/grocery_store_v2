@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+export const BASE_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8001' : '');
 
 // Autenticación por cookie de sesión HttpOnly (Sanctum stateful), no por
 // token Bearer en localStorage: withCredentials manda/recibe la cookie de

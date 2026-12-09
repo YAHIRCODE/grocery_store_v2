@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Download, Plus, CheckCircle, Shield, X } from 'lucide-react';
 import api, { BASE_URL } from '../services/api';
+import { formatMoney as fmt } from '../utils/format';
 
 export default function Fund() {
   const [fund, setFund] = useState(null);
@@ -69,10 +70,10 @@ export default function Fund() {
   const usagePct = definedAmount > 0 ? Math.min(100, ((definedAmount - balance) / definedAmount) * 100) : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="p-8 space-y-6">
       <div className="flex justify-between items-end">
         <div>
-          <h2 className="text-[32px] leading-[40px] tracking-tight font-bold text-white">Fondo de Pago a Proveedores</h2>
+          <h1 className="text-[32px] leading-[40px] tracking-tight font-bold text-text-primary">Fondo de Pago a Proveedores</h1>
           <p className="text-base text-text-secondary mt-1">Gestiona asignaciones diarias y rastrea desembolsos.</p>
         </div>
         <div className="flex space-x-3">
@@ -80,7 +81,7 @@ export default function Fund() {
             href={`${BASE_URL}/api/reportes/dashboard/csv`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 border border-border text-white text-[12px] leading-[16px] tracking-widest uppercase font-bold rounded hover:border-accent hover:text-accent transition-colors flex items-center"
+            className="px-4 py-2 border border-border text-text-primary text-[12px] leading-[16px] tracking-widest uppercase font-bold rounded hover:border-accent hover:text-accent transition-colors flex items-center"
           >
             <Download size={18} className="mr-2" /> Exportar Reporte
           </a>
@@ -106,7 +107,7 @@ export default function Fund() {
           </div>
           <div className="relative z-10">
             <div className="flex items-baseline space-x-1 mb-2">
-              <span className="text-[48px] leading-tight font-bold text-white tracking-tight">${balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+              <span className="text-[48px] leading-tight font-bold text-text-primary tracking-tight">{fmt(balance)}</span>
             </div>
           </div>
         </div>
@@ -116,13 +117,13 @@ export default function Fund() {
             <div className="flex justify-between items-center mb-3">
               <span className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Límite Diario de Retiro</span>
             </div>
-            <div className="font-mono text-[24px] font-bold text-white mb-2">${dailyLimit.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+            <div className="font-mono text-[24px] font-bold text-text-primary mb-2">{fmt(dailyLimit)}</div>
             <div className="w-full bg-border rounded-full h-1.5 mb-1 overflow-hidden">
               <div className="bg-accent h-1.5 rounded-full" style={{ width: `${usagePct}%` }} />
             </div>
             <div className="flex justify-between font-mono text-[11px] text-text-secondary">
-              <span>${(definedAmount - balance).toLocaleString('en-US', { minimumFractionDigits: 2 })} Usado</span>
-              <span>${balance.toLocaleString('en-US', { minimumFractionDigits: 2 })} Restante</span>
+              <span>{fmt((definedAmount - balance))} Usado</span>
+              <span>{fmt(balance)} Restante</span>
             </div>
           </div>
 
@@ -161,8 +162,8 @@ export default function Fund() {
             <tbody className="font-mono text-[13px] divide-y divide-border/50">
               {(suppliersPending || []).map((s, i) => (
                 <tr key={s.id || i} className="hover:bg-border/30 transition-colors">
-                  <td className="py-4 px-4 text-white">{s.company_name || s.name}</td>
-                  <td className="py-4 px-4 text-right text-error">${(s.debts_sum_amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                  <td className="py-4 px-4 text-text-primary">{s.company_name || s.name}</td>
+                  <td className="py-4 px-4 text-right text-error">{fmt((s.debts_sum_amount || 0))}</td>
                 </tr>
               ))}
               {(!suppliersPending || suppliersPending.length === 0) && (
@@ -192,9 +193,9 @@ export default function Fund() {
               {(movements || []).map((m, i) => (
                 <tr key={m.id || i} className="hover:bg-border/30 transition-colors">
                   <td className="py-4 px-4 text-text-secondary">{m.created_at ? new Date(m.created_at).toLocaleString('es-MX') : '-'}</td>
-                  <td className="py-4 px-4 text-white">{m.type}</td>
-                  <td className="py-4 px-4 text-right text-white">${Number(m.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
-                  <td className="py-4 px-4 text-white">{m.employee ? `${m.employee.first_name || ''} ${m.employee.last_name || ''}`.trim() : '-'}</td>
+                  <td className="py-4 px-4 text-text-primary">{m.type}</td>
+                  <td className="py-4 px-4 text-right text-text-primary">{fmt(Number(m.amount || 0))}</td>
+                  <td className="py-4 px-4 text-text-primary">{m.employee ? `${m.employee.first_name || ''} ${m.employee.last_name || ''}`.trim() : '-'}</td>
                   <td className="py-4 px-4 text-text-secondary">{m.reason || '-'}</td>
                 </tr>
               ))}
@@ -211,22 +212,22 @@ export default function Fund() {
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowExtract(false)} />
           <div className="absolute inset-y-0 right-0 w-full max-w-md bg-surface border-l border-border shadow-xl flex flex-col">
             <div className="p-6 border-b border-border flex justify-between items-center">
-              <h2 className="text-[24px] leading-[32px] font-semibold text-white">Nueva Extracción</h2>
-              <button onClick={() => setShowExtract(false)} className="p-2 text-text-secondary hover:text-white transition-colors"><X size={20} /></button>
+              <h2 className="text-[24px] leading-[32px] font-semibold text-text-primary">Nueva Extracción</h2>
+              <button onClick={() => setShowExtract(false)} className="p-2 text-text-secondary hover:text-text-primary transition-colors"><X size={20} /></button>
             </div>
             <div className="flex-1 p-6 flex flex-col gap-4">
               <div>
                 <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Monto</label>
-                <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white font-mono focus:border-accent outline-none" type="number" step="0.01" value={extractAmount} onChange={(e) => setExtractAmount(e.target.value)} placeholder="0.00" />
+                <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary font-mono focus:border-accent outline-none" type="number" step="0.01" value={extractAmount} onChange={(e) => setExtractAmount(e.target.value)} placeholder="0.00" />
               </div>
               <div>
                 <label className="block text-[12px] tracking-widest uppercase font-bold text-text-secondary mb-1">Motivo</label>
-                <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-white focus:border-accent outline-none" value={extractReason} onChange={(e) => setExtractReason(e.target.value)} placeholder="Motivo de la extracción..." />
+                <input className="w-full bg-bg border border-border rounded px-4 py-2.5 text-sm text-text-primary focus:border-accent outline-none" value={extractReason} onChange={(e) => setExtractReason(e.target.value)} placeholder="Motivo de la extracción..." />
               </div>
               {extractError && <div className="text-sm text-error">{extractError}</div>}
             </div>
             <div className="p-6 border-t border-border bg-border/30 flex gap-3">
-              <button onClick={() => setShowExtract(false)} className="flex-1 py-2.5 bg-surface border border-border text-white font-semibold rounded hover:bg-border/50 transition-colors">Cancelar</button>
+              <button onClick={() => setShowExtract(false)} className="flex-1 py-2.5 bg-surface border border-border text-text-primary font-semibold rounded hover:bg-border/50 transition-colors">Cancelar</button>
               <button onClick={handleExtract} disabled={extracting || !extractAmount} className="flex-1 py-2.5 bg-accent text-bg font-semibold rounded hover:opacity-90 transition-colors disabled:opacity-50">{extracting ? 'Extrayendo...' : 'Confirmar'}</button>
             </div>
           </div>

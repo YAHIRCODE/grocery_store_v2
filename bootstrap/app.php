@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\Bepsvpt\SecureHeaders\SecureHeadersMiddleware::class);
         $middleware->redirectGuestsTo(fn () => null);
         $middleware->statefulApi();
+        // nginx en la misma máquina termina HTTPS: solo se confía en sus encabezados X-Forwarded-*
+        $middleware->trustProxies(at: '127.0.0.1');
     })
 ->withExceptions(function (Exceptions $exceptions): void {
     $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, Request $request) {
