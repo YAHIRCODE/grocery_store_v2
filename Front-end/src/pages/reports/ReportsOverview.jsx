@@ -24,7 +24,7 @@ export default function ReportsOverview() {
     );
   }
 
-  const barHeights = (data?.gananciasData || []).map((v) => v);
+  const barHeights = (data?.ventasData || []).map((v) => v);
   const maxBar = Math.max(...barHeights, 1);
   const days = data?.diasLabels || [];
   const topProducts = data?.labelsCategorias?.map((name, i) => ({

@@ -91,3 +91,15 @@ docker run --rm --network demo-net -p 8080:8080 \
   -e SESSION_DRIVER=database -e SANCTUM_STATEFUL_DOMAINS=localhost:8080 \
   abarrotes-demo
 ```
+
+## Cuentas propias por rol
+
+Para tener una cuenta de cada rol además de las de demostración, agrega en
+*Variables* del servicio `CUENTAS_PASSWORD` (mínimo 10 caracteres). Al arrancar
+se crean, y también después del reinicio nocturno:
+
+| Rol | Correo |
+|---|---|
+| Administrador | admin@abarroteskaty.test |
+| Cajero | cajero@abarroteskaty.test |
+| Almacenista | almacen@abarroteskaty.test |

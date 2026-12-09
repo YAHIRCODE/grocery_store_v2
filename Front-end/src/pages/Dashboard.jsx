@@ -83,7 +83,7 @@ export default function Dashboard() {
 
   const labels = data.diasLabels || [];
   // Laravel manda decimal:2 como texto; sin Number() la suma concatena
-  const sales7 = (data.gananciasData || []).map((v) => Number(v) || 0);
+  const sales7 = (data.ventasData || []).map((v) => Number(v) || 0);
   const cost7 = (data.gastosData || []).map((v) => Number(v) || 0); // costo de la mercancía vendida por día
   const salesToday = Number(data.ventasHoyTotal || 0);
   const salesYesterday = Number(sales7[sales7.length - 2] || 0);
@@ -225,7 +225,7 @@ export default function Dashboard() {
                 <th scope="col" className="px-6 py-2.5 font-semibold">Hora</th>
                 <th scope="col" className="px-6 py-2.5 font-semibold">Cliente</th>
                 <th scope="col" className="px-6 py-2.5 font-semibold">Forma de pago</th>
-                <th scope="col" className="px-6 py-2.5 font-semibold text-right">Artículos</th>
+                <th scope="col" className="px-6 py-2.5 font-semibold text-right">Productos</th>
                 <th scope="col" className="px-6 py-2.5 font-semibold text-right">Total</th>
               </tr>
             </thead>
@@ -233,10 +233,13 @@ export default function Dashboard() {
               {transactions.map((tx, i) => (
                 <tr key={tx.sale_group_id ?? `${tx.fecha}-${i}`} className="border-b border-border last:border-0">
                   <td className="px-6 py-3 font-mono tabular-nums text-text-secondary">{formatTime(tx.fecha)}</td>
-                  <td className="px-6 py-3 text-text-primary">{tx.cliente || 'Público en general'}</td>
+                  <td className="px-6 py-3 text-text-primary">
+                    {tx.cliente || 'Público en general'}
+                    {tx.status === 'cancelled' && <span className="ml-2 text-xs font-semibold text-error">Cancelada</span>}
+                  </td>
                   <td className="px-6 py-3 text-text-secondary">{PAYMENT_LABEL[tx.payment_method] || tx.payment_method}</td>
-                  <td className="px-6 py-3 text-right font-mono tabular-nums text-text-secondary">{tx.items_count}</td>
-                  <td className="px-6 py-3 text-right font-mono tabular-nums text-text-primary font-semibold">{fmt(tx.total)}</td>
+                  <td className="px-6 py-3 text-right font-mono tabular-nums text-text-secondary">{tx.renglones}</td>
+                  <td className={`px-6 py-3 text-right font-mono tabular-nums font-semibold ${tx.status === 'cancelled' ? 'text-text-secondary line-through' : 'text-text-primary'}`}>{fmt(tx.total)}</td>
                 </tr>
               ))}
               {transactions.length === 0 && (

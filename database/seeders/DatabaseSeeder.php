@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         // En modo demo se siembra solo el conjunto ficticio de la demo pública.
         if (config('app.demo')) {
             $this->call(DemoSeeder::class);
+            $this->call(ServerAccountsSeeder::class);
 
             return;
         }
@@ -31,5 +32,6 @@ class DatabaseSeeder extends Seeder
 
         // Administrador y Almacenista de prueba (contraseña: password)
         $this->call(RoleTestUsersSeeder::class);
+        $this->call(ServerAccountsSeeder::class);
     }
 }

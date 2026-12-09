@@ -17,6 +17,11 @@ if [ "$(php artisan demo:empty)" = "si" ]; then
     php artisan db:seed --force
 fi
 
+# Cuentas por rol del servidor, solo si se definió CUENTAS_PASSWORD.
+if [ -n "$CUENTAS_PASSWORD" ]; then
+    php artisan db:seed --class=ServerAccountsSeeder --force
+fi
+
 # Programador de Laravel (reinicio nocturno de la demo) en segundo plano
 php artisan schedule:work > /dev/null 2>&1 &
 

@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\BusinessDay;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Sale;
 use App\Models\Product;
 use App\Models\ProductSaleUnit;
+use App\Models\Client;
+use App\Models\ClientDebt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -15,10 +19,47 @@ use Illuminate\Support\Str;
 class SaleController extends Controller
 {
     //
-    public function index()
+    /**
+     * Sin parámetros devuelve todas las ventas. Opcionales: desde y hasta
+     * (Y-m-d, días de la tienda) y per_page / page (paginado por TICKET,
+     * para no cortar un ticket entre dos páginas).
+     */
+    public function index(Request $request)
     {
-        $sales = Sale::with(['product', 'employee', 'client'])->orderBy('created_at', 'desc')->get();
-        return response()->json(['message' => 'ventas disponibles', 'data' => $sales], 200);
+        $filtros = $request->validate([
+            'desde' => 'nullable|date_format:Y-m-d',
+            'hasta' => ['nullable', 'date_format:Y-m-d', ...($request->filled('desde') ? ['after_or_equal:desde'] : [])],
+            'per_page' => 'nullable|integer|min:1|max:200',
+            'page' => 'nullable|integer|min:1',
+        ]);
+
+        $consulta = Sale::query()
+            ->when($filtros['desde'] ?? null, fn ($q, $d) => $q->where('created_at', '>=', BusinessDay::startUtc($d)))
+            ->when($filtros['hasta'] ?? null, fn ($q, $h) => $q->where('created_at', '<=', BusinessDay::endUtc($h)));
+
+        $meta = [];
+        if (isset($filtros['per_page']) || isset($filtros['page'])) {
+            // Una venta sin grupo cuenta como su propio ticket.
+            $ticket = 'COALESCE(sale_group_id, CAST(id AS CHAR))';
+            $tickets = (clone $consulta)
+                ->select(DB::raw("$ticket as ticket"), DB::raw('MAX(created_at) as ultima_fecha'))
+                ->groupBy('ticket')
+                ->orderByDesc('ultima_fecha')
+                ->orderByDesc('ticket')
+                ->paginate($filtros['per_page'] ?? 20);
+
+            $consulta->whereIn(DB::raw($ticket), collect($tickets->items())->pluck('ticket'));
+            $meta = ['meta' => [
+                'current_page' => $tickets->currentPage(),
+                'last_page' => $tickets->lastPage(),
+                'per_page' => $tickets->perPage(),
+                'total' => $tickets->total(),
+            ]];
+        }
+
+        $sales = $consulta->with(['product', 'employee', 'client'])->orderBy('created_at', 'desc')->get();
+
+        return response()->json(['message' => 'ventas disponibles', 'data' => $sales] + $meta, 200);
     }
 
     /**
@@ -131,6 +172,28 @@ class SaleController extends Controller
                     return response()->json(['message' => 'El monto pagado no cubre el total de la venta'], 422);
                 }
             } else {
+                // El crédito no puede pasar de lo disponible: límite menos lo que ya debe.
+                // El bloqueo evita que dos cobros simultáneos lean el mismo saldo.
+                $cliente = Client::lockForUpdate()->find($validated['client_id'] ?? null);
+                if (!$cliente) {
+                    DB::rollBack();
+                    return response()->json(['message' => 'Elige un cliente para vender a crédito'], 422);
+                }
+
+                $adeudo = ClientDebt::where('client_id', $cliente->id)
+                    ->whereIn('status', ['pending', 'overdue'])
+                    ->sum('balance_due');
+                $disponible = max(round($cliente->credit_limit - $adeudo, 2), 0);
+
+                if (round($ticketTotal, 2) > $disponible) {
+                    DB::rollBack();
+                    return response()->json([
+                        'message' => 'El crédito no alcanza: ' . $cliente->first_name . ' tiene disponibles $'
+                            . number_format($disponible, 2) . ' y la venta es de $' . number_format($ticketTotal, 2),
+                        'credito_disponible' => $disponible,
+                    ], 422);
+                }
+
                 $pagado = 0;
                 $cashAmount = 0;
                 $cardAmount = 0;

@@ -20,8 +20,13 @@ export default function SalesHistory() {
   const [sales, setSales] = useState([]);
   const [clients, setClients] = useState([]);
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
+  const [range, setRange] = useState({ desde: '', hasta: '' });
+  const [lastPage, setLastPage] = useState(1);
+  const [totalTickets, setTotalTickets] = useState(0);
+  const [loadError, setLoadError] = useState('');
+  const [reload, setReload] = useState(0);
+  const [loadedKey, setLoadedKey] = useState(null);
   const [expanded, setExpanded] = useState(null);
 
   const [editingClientGroup, setEditingClientGroup] = useState(null);
@@ -35,28 +40,58 @@ export default function SalesHistory() {
   const [lineMessages, setLineMessages] = useState({});
   const [savingLine, setSavingLine] = useState(false);
 
-  const fetchAll = async () => {
-    setLoading(true);
-    try {
-      const [salesRes, clientsRes, productsRes] = await Promise.all([
-        api.get('/sales'),
-        api.get('/clients'),
-        api.get('/products'),
-      ]);
-      setSales(salesRes.data?.data || []);
-      setClients(clientsRes.data?.data || []);
-      setProducts(Array.isArray(productsRes.data) ? productsRes.data : []);
-    } catch {
-      setSales([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { desde, hasta } = range;
+  const requestKey = `${page}|${desde}|${hasta}|${reload}`;
+  const loading = loadedKey === null;
+  const fetching = loadedKey !== requestKey;
+  const refresh = () => setReload((n) => n + 1);
 
   useEffect(() => {
-    async function load() { await fetchAll(); }
-    load();
+    api.get('/clients').then((res) => setClients(res.data?.data || [])).catch(() => {});
+    api.get('/products').then((res) => setProducts(Array.isArray(res.data) ? res.data : [])).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    // Si cambian la página o las fechas antes de que llegue la respuesta, se ignora.
+    let current = true;
+    const params = { page, per_page: perPage };
+    if (desde) params.desde = desde;
+    if (hasta) params.hasta = hasta;
+
+    api.get('/sales', { params })
+      .then((res) => {
+        if (!current) return;
+        setSales(res.data?.data || []);
+        setLastPage(res.data?.meta?.last_page || 1);
+        setTotalTickets(res.data?.meta?.total || 0);
+        setLoadError('');
+      })
+      .catch((err) => {
+        if (!current) return;
+        setSales([]);
+        setLastPage(1);
+        setTotalTickets(0);
+        setLoadError(err.response?.status === 422
+          ? 'Revisa las fechas: «Desde» no puede ser posterior a «Hasta».'
+          : 'No se pudo cargar el historial. Revisa tu conexión e intenta de nuevo.');
+      })
+      .finally(() => {
+        if (current) setLoadedKey(`${page}|${desde}|${hasta}|${reload}`);
+      });
+
+    return () => { current = false; };
+  }, [page, desde, hasta, reload]);
+
+  const changeRange = (field, value) => {
+    setRange((r) => ({ ...r, [field]: value }));
+    setPage(1);
+    setExpanded(null);
+  };
+
+  const goToPage = (next) => {
+    setPage(next);
+    setExpanded(null);
+  };
 
   const grouped = sales.reduce((acc, line) => {
     const key = line.sale_group_id;
@@ -86,9 +121,6 @@ export default function SalesHistory() {
     (a, b) => new Date(b.created_at) - new Date(a.created_at)
   );
 
-  const totalPages = Math.max(1, Math.ceil(tickets.length / perPage));
-  const paged = tickets.slice((page - 1) * perPage, page * perPage);
-
   const startEditClient = (ticket) => {
     setEditingClientGroup(ticket.sale_group_id);
     setClientDraft(ticket.client_id ? String(ticket.client_id) : '');
@@ -103,7 +135,7 @@ export default function SalesHistory() {
         client_id: clientDraft || null,
       });
       setEditingClientGroup(null);
-      await fetchAll();
+      refresh();
     } catch (err) {
       setClientError(err.response?.data?.message || 'Error al actualizar el cliente');
     } finally {
@@ -159,7 +191,7 @@ export default function SalesHistory() {
         },
       }));
       setEditingLineId(null);
-      await fetchAll();
+      refresh();
     } catch (err) {
       const data = err.response?.data;
       if (data?.faltante) {
@@ -207,7 +239,36 @@ export default function SalesHistory() {
         </div>
       </div>
 
-      <div className="bg-surface rounded-lg border border-border overflow-hidden">
+      <div className="flex flex-wrap items-end gap-4">
+        {[['desde', 'Desde'], ['hasta', 'Hasta']].map(([field, label]) => (
+          <label key={field} className="flex flex-col gap-1 text-sm text-label">
+            {label}
+            <input
+              type="date"
+              className="bg-surface border border-border rounded px-3 py-2 text-sm font-mono text-text-primary focus:outline-none focus:border-accent"
+              value={range[field]}
+              min={field === 'hasta' ? desde || undefined : undefined}
+              max={field === 'desde' ? hasta || undefined : undefined}
+              onChange={(e) => changeRange(field, e.target.value)}
+            />
+          </label>
+        ))}
+        {(desde || hasta) && (
+          <button
+            onClick={() => { setRange({ desde: '', hasta: '' }); goToPage(1); }}
+            className="rounded border border-border px-3 py-2 text-sm font-semibold text-text-secondary hover:text-text-primary transition-colors"
+          >
+            Quitar fechas
+          </button>
+        )}
+        <span className="ml-auto text-sm text-text-secondary" aria-live="polite">
+          {fetching ? 'Cargando…' : `${totalTickets} ${totalTickets === 1 ? 'ticket' : 'tickets'}`}
+        </span>
+      </div>
+
+      {loadError && <p role="alert" className="text-sm text-error">{loadError}</p>}
+
+      <div className={`bg-surface rounded-lg border border-border overflow-hidden ${fetching ? 'opacity-60' : ''}`} aria-busy={fetching}>
         <div className="bg-border/30 px-6 py-3 grid grid-cols-12 gap-4 text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary border-b border-border">
           <div className="col-span-2">Fecha</div>
           <div className="col-span-1">Ticket</div>
@@ -217,10 +278,12 @@ export default function SalesHistory() {
           <div className="col-span-2 text-center">Pago</div>
         </div>
 
-        {paged.length === 0 ? (
-          <div className="py-12 text-center text-text-secondary">No hay ventas registradas</div>
+        {tickets.length === 0 ? (
+          <div className="py-12 text-center text-text-secondary">
+            {desde || hasta ? 'No hay ventas en esas fechas' : 'No hay ventas registradas'}
+          </div>
         ) : (
-          paged.map((ticket) => {
+          tickets.map((ticket) => {
             const isExpanded = expanded === ticket.sale_group_id;
             const isEditingClient = editingClientGroup === ticket.sale_group_id;
             const isCancelled = ticket.status === 'cancelled';
@@ -443,20 +506,22 @@ export default function SalesHistory() {
         )}
       </div>
 
-      {totalPages > 1 && (
+      {lastPage > 1 && (
         <div className="flex items-center justify-between">
-          <span className="text-sm text-text-secondary">Página {page} de {totalPages}</span>
+          <span className="text-sm text-text-secondary">Página {page} de {lastPage}</span>
           <div className="flex gap-2">
             <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1}
+              onClick={() => goToPage(page - 1)}
+              disabled={page <= 1 || fetching}
+              aria-label="Página anterior"
               className="p-2 rounded bg-surface border border-border text-text-secondary hover:text-text-primary hover:border-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft size={18} />
             </button>
             <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page >= totalPages}
+              onClick={() => goToPage(page + 1)}
+              disabled={page >= lastPage || fetching}
+              aria-label="Página siguiente"
               className="p-2 rounded bg-surface border border-border text-text-secondary hover:text-text-primary hover:border-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight size={18} />

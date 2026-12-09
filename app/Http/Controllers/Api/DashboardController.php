@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\BusinessDay;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Sale;
@@ -10,7 +12,6 @@ use App\Models\Client;
 use App\Models\ClientDebt;
 use App\Models\Category;
 use App\Models\SupplierDebt;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -22,12 +23,12 @@ class DashboardController extends Controller
         // con 3 productos es UNA venta, no tres.
         // El filtro status=completed excluye las ventas canceladas: sin él,
         // una devolución seguiría contando como ingreso.
-        $ventasHoy = Sale::whereDate('created_at', Carbon::today())
+        $ventasHoy = Sale::whereBetween('created_at', BusinessDay::range())
             ->where('status', 'completed')
             ->distinct('sale_group_id')
             ->count('sale_group_id');
 
-        $ventasHoyTotal = Sale::whereDate('created_at', Carbon::today())
+        $ventasHoyTotal = Sale::whereBetween('created_at', BusinessDay::range())
             ->where('status', 'completed')
             ->sum('total_price');
 
@@ -35,12 +36,50 @@ class DashboardController extends Controller
         // products.purchase_price representa el costo por KILOGRAMO para esos
         // productos, así que su costo se calcula distinto al de unidad/paquete.
         $costoVentasHoy = Sale::where('sales.status', 'completed')
-            ->whereDate('sales.created_at', Carbon::today())
+            ->whereBetween('sales.created_at', BusinessDay::range())
             ->join('products', 'sales.product_id', '=', 'products.id')
             ->selectRaw("SUM(CASE WHEN sales.unit_type = 'weight' THEN (products.purchase_price / 1000) * sales.quantity ELSE products.purchase_price * sales.quantity END) as total")
             ->value('total') ?? 0;
 
-        $productosConBajoStock = Product::whereColumn('stock', '<=', 'min_stock')->count();
+        $productosStockBajo = Product::with('saleUnits')
+            ->whereColumn('stock', '<=', 'min_stock')
+            ->orderBy('stock')
+            ->get()
+            ->map(fn ($p) => [
+                'id' => $p->id,
+                'nombre' => $p->name,
+                'stock' => $p->stock,
+                'stock_minimo' => $p->min_stock,
+                // A granel, stock y mínimo están en gramos.
+                'a_granel' => $p->saleUnits->contains('unit_type', 'weight'),
+            ]);
+        $productosConBajoStock = $productosStockBajo->count();
+        $productosAgotados = Product::where('stock', '<=', 0)->count();
+
+        // Tickets de hoy en los que ya no queda ninguna línea vigente.
+        $canceladosHoy = Sale::whereBetween('created_at', BusinessDay::range())
+            ->whereNotNull('sale_group_id')
+            ->select('sale_group_id')
+            ->groupBy('sale_group_id')
+            ->havingRaw("SUM(status = 'completed') = 0")
+            ->get()
+            ->count();
+
+        $masVendidosHoy = Sale::with('product')
+            ->where('status', 'completed')
+            ->whereBetween('created_at', BusinessDay::range())
+            ->select('product_id', 'unit_type', DB::raw('SUM(quantity) as cantidad'), DB::raw('SUM(total_price) as importe'))
+            ->groupBy('product_id', 'unit_type')
+            ->orderByDesc('importe')
+            ->limit(10)
+            ->get()
+            ->map(fn ($v) => [
+                'product_id' => $v->product_id,
+                'producto' => $v->product?->name ?? 'N/A',
+                'sale_unit_type' => $v->unit_type,
+                'cantidad' => (int) $v->cantidad,
+                'importe' => (float) $v->importe,
+            ]);
         $deudasPendientes = ClientDebt::whereIn('status', ['pending', 'overdue'])->sum('balance_due');
         $clientesActivos = Client::count();
 
@@ -52,17 +91,16 @@ class DashboardController extends Controller
         $gastosData = [];
         $deudas_Proveedor = [];
 
-        $desde = Carbon::today()->subDays(6)->startOfDay();
-        $hasta = Carbon::today()->endOfDay();
+        [$desde, $hasta] = BusinessDay::range(6);
 
         $ventas = Sale::where('status', 'completed')
             ->whereBetween('created_at', [$desde, $hasta])
-            ->selectRaw('DATE(created_at) as fecha, SUM(total_price) as total')
+            ->selectRaw(BusinessDay::sqlDate('created_at') . ' as fecha, SUM(total_price) as total')
             ->groupBy('fecha')
             ->pluck('total', 'fecha');
 
         $deudas = SupplierDebt::whereBetween('created_at', [$desde, $hasta])
-            ->selectRaw('DATE(created_at) as fecha, SUM(amount) as total')
+            ->selectRaw(BusinessDay::sqlDate('created_at') . ' as fecha, SUM(amount) as total')
             ->groupBy('fecha')
             ->pluck('total', 'fecha');
 
@@ -71,12 +109,12 @@ class DashboardController extends Controller
         $gastos = Sale::where('sales.status', 'completed')
             ->whereBetween('sales.created_at', [$desde, $hasta])
             ->join('products', 'sales.product_id', '=', 'products.id')
-            ->selectRaw("DATE(sales.created_at) as fecha, SUM(CASE WHEN sales.unit_type = 'weight' THEN (products.purchase_price / 1000) * sales.quantity ELSE products.purchase_price * sales.quantity END) as total")
+            ->selectRaw(BusinessDay::sqlDate('sales.created_at') . " as fecha, SUM(CASE WHEN sales.unit_type = 'weight' THEN (products.purchase_price / 1000) * sales.quantity ELSE products.purchase_price * sales.quantity END) as total")
             ->groupBy('fecha')
             ->pluck('total', 'fecha');
 
         for ($i = 6; $i >= 0; $i--) {
-            $fecha = Carbon::today()->subDays($i);
+            $fecha = BusinessDay::now()->subDays($i);
             $fechaKey = $fecha->format('Y-m-d');
 
             $diasLabels[] = $fecha->locale('es')->translatedFormat('d M');
@@ -91,33 +129,36 @@ class DashboardController extends Controller
         $conteoProductos = $categorias->pluck('products_count');
         $totalProductos = $conteoProductos->sum();
 
-        // 4. Últimos 5 TICKETS completos.
-        // Primero se identifican los 5 grupos más recientes y luego se traen
-        // TODAS sus líneas: si se limitara la consulta a N filas, el ticket
-        // más antiguo del lote podría quedar cortado y mostrar un total menor
-        // al real.
-        $gruposRecientes = Sale::where('status', 'completed')
-            ->whereNotNull('sale_group_id')
-            ->orderBy('created_at', 'desc')
-            ->pluck('sale_group_id')
-            ->unique()
-            ->take(5);
+        // 4. Últimos 5 TICKETS completos, incluidos los cancelados (van con status).
+        // Primero se eligen los grupos y luego se traen TODAS sus líneas, para
+        // que ningún ticket quede cortado.
+        $gruposRecientes = Sale::whereNotNull('sale_group_id')
+            ->select('sale_group_id', DB::raw('MAX(created_at) as ultima_fecha'))
+            ->groupBy('sale_group_id')
+            ->orderByDesc('ultima_fecha')
+            ->limit(5)
+            ->pluck('sale_group_id');
 
         $ultimasVentas = Sale::with(['product', 'employee', 'client'])
-            ->where('status', 'completed')
             ->whereIn('sale_group_id', $gruposRecientes)
             ->orderBy('created_at', 'desc')
             ->get()
             ->groupBy('sale_group_id')
-            ->map(function ($items) {
+            ->map(function ($lineas) {
+                $vigentes = $lineas->where('status', 'completed');
+                $cancelado = $vigentes->isEmpty();
+                // Un ticket cancelado muestra lo que se canceló; los demás, solo lo vigente.
+                $items = $cancelado ? $lineas : $vigentes;
                 $primerItem = $items->first();
 
                 return [
                     'sale_group_id' => $primerItem->sale_group_id,
-                    'fecha' => $primerItem->created_at->format('Y-m-d H:i:s'),
+                    'status' => $cancelado ? 'cancelled' : 'completed',
+                    'fecha' => BusinessDay::local($primerItem->created_at)->toIso8601String(),
                     'total' => (float) $items->sum('total_price'),
                     'cash_amount' => (float) $items->sum('cash_amount'),
                     'card_amount' => (float) $items->sum('card_amount'),
+                    'transfer_amount' => (float) $items->sum('transfer_amount'),
                     'change_amount' => (float) $items->sum('change_amount'),
                     'payment_method' => $primerItem->payment_method,
                     'empleado' => $primerItem->employee
@@ -127,14 +168,16 @@ class DashboardController extends Controller
                     'cliente' => $primerItem->client
                         ? $primerItem->client->first_name . ' ' . $primerItem->client->last_name
                         : 'Público General',
+                    // items_count suma gramos con piezas; se conserva por compatibilidad.
                     'items_count' => (int) $items->sum('quantity'),
-                    'productos' => $items->map(function ($item) {
-                        return [
-                            'producto' => $item->product ? $item->product->name : 'N/A',
-                            'cantidad' => $item->quantity,
-                            'precio' => (float) $item->total_price,
-                        ];
-                    })->values(),
+                    'renglones' => $items->count(),
+                    'productos' => $items->map(fn ($item) => [
+                        'producto' => $item->product ? $item->product->name : 'N/A',
+                        'cantidad' => $item->quantity,
+                        'sale_unit_type' => $item->unit_type,
+                        'importe' => (float) $item->total_price,
+                        'precio' => (float) $item->total_price, // compatibilidad: igual a importe
+                    ])->values(),
                 ];
             })
             ->values();
@@ -145,16 +188,22 @@ class DashboardController extends Controller
             'ventasHoyTotal' => (float) $ventasHoyTotal,
             'costoVentasHoy' => (float) $costoVentasHoy,
             'productosConBajoStock' => $productosConBajoStock,
+            'productosStockBajo' => $productosStockBajo,
+            'productosAgotados' => $productosAgotados,
+            'canceladosHoy' => $canceladosHoy,
+            'masVendidosHoy' => $masVendidosHoy,
             'deudasPendientes' => (float) $deudasPendientes,
             'clientesActivos' => $clientesActivos,
             'ultimasVentas' => $ultimasVentas,
             'diasLabels' => $diasLabels,
-            'gananciasData' => $gananciasData,
+            'ventasData' => $gananciasData,
+            'gananciaData' => array_map(fn ($v, $c) => round($v - $c, 2), $gananciasData, $gastosData),
+            'gananciasData' => $gananciasData, // compatibilidad: son ventas, igual a ventasData
             'gastosData' => $gastosData,
             'labelsCategorias' => $labelsCategorias,
             'conteoProductos' => $conteoProductos,
             'totalProductos' => $totalProductos,
-            'ventas' => $ventas,
+            'ventas' => (object) $ventas->all(),
             'deudasProveedor' => $deudas_Proveedor,
         ]);
     }

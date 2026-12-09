@@ -54,6 +54,9 @@ return [
 
     'demo' => (bool) env('DEMO_MODE', false),
 
+    // Contraseña de las cuentas por rol del servidor (ServerAccountsSeeder).
+    'accounts_password' => env('CUENTAS_PASSWORD'),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL
@@ -79,6 +82,9 @@ return [
     */
 
     'timezone' => 'UTC',
+
+    // Zona de la tienda: define "hoy" y los días en el resumen y los reportes.
+    'business_timezone' => env('APP_BUSINESS_TIMEZONE', 'America/Mexico_City'),
 
     /*
     |--------------------------------------------------------------------------
