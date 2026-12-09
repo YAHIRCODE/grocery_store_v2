@@ -74,6 +74,7 @@ class Sale extends Model
         }
 
         $this->update(['status' => 'cancelled']);
+        $this->adjustDebt(-(float) $this->total_price);
 
         $product = Product::find($this->product_id);
         if ($product) {
@@ -95,12 +96,36 @@ class Sale extends Model
         }
 
         $this->update(['status' => 'completed']);
+        $this->adjustDebt((float) $this->total_price);
 
         if ($product) {
             $product->decrement('stock', $this->quantity);
         }
 
         return true;
+    }
+
+    /**
+     * Venta fiada: al cancelar o revertir un renglón, la deuda del ticket cambia
+     * por el mismo importe. El saldo nunca baja de cero.
+     */
+    private function adjustDebt(float $amount): void
+    {
+        if ($this->payment_method !== 'credit') {
+            return;
+        }
+
+        $debt = ClientDebt::where('sale_group_id', $this->sale_group_id)->lockForUpdate()->first();
+        if (!$debt) {
+            return;
+        }
+
+        $balance = max(round($debt->balance_due + $amount, 2), 0);
+        $debt->update([
+            'balance_due' => $balance,
+            'original_amount' => max(round($debt->original_amount + $amount, 2), 0),
+            'status' => $balance <= 0 ? 'paid' : ($debt->status === 'paid' ? 'pending' : $debt->status),
+        ]);
     }
 
     public function scopeOfTicket($query, string $saleGroupId)
