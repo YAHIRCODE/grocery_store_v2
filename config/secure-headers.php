@@ -87,7 +87,9 @@ return [
      * Available Value: 'no-referrer', 'no-referrer-when-downgrade', 'origin', 'origin-when-cross-origin',
      *                  'same-origin', 'strict-origin', 'strict-origin-when-cross-origin', 'unsafe-url'
      */
-    'referrer-policy' => 'no-referrer',
+    // Con front y API en el mismo dominio, Sanctum reconoce las peticiones del SPA por el Referer:
+    // 'no-referrer' lo quitaba y cada recarga perdía la sesión. Hacia otros sitios solo se envía el dominio.
+    'referrer-policy' => 'strict-origin-when-cross-origin',
 
     /**
      * Cross-Origin-Embedder-Policy
@@ -687,8 +689,15 @@ return [
         ],
 
         // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/img-src
+        // El front compilado se sirve desde Laravel: la vista previa de la foto del
+        // ticket usa blob: y algunos iconos vienen como data:
         'img-src' => [
-            //
+            'self' => true,
+
+            'schemes' => [
+                'data:',
+                'blob:',
+            ],
         ],
 
         // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/manifest-src
@@ -810,12 +819,16 @@ return [
 
         // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/style-src
         // Permite estilos propios y la hoja de estilos de Google Fonts (fonts.googleapis.com).
+        // 'unsafe-inline' en estilos (no en scripts): React y las gráficas usan el
+        // atributo style y el index.html trae un <style> para los iconos
         'style-src' => [
             'self' => true,
 
             'allow' => [
                 'https://fonts.googleapis.com',
             ],
+
+            'unsafe-inline' => true,
         ],
 
         // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/style-src-attr

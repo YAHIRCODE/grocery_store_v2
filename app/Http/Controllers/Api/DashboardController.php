@@ -79,7 +79,7 @@ class DashboardController extends Controller
             $fecha = Carbon::today()->subDays($i);
             $fechaKey = $fecha->format('Y-m-d');
 
-            $diasLabels[] = $fecha->format('d M');
+            $diasLabels[] = $fecha->locale('es')->translatedFormat('d M');
             $gananciasData[] = (float) ($ventas[$fechaKey] ?? 0);
             $deudas_Proveedor[] = (float) ($deudas[$fechaKey] ?? 0);
             $gastosData[] = (float) ($gastos[$fechaKey] ?? 0);

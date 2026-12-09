@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Product;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\SupplierNoteConfirmed;
+use App\Models\ProductSupplierCode;
+use App\Services\TicketScanner;
 
 
 class SupplierNoteController extends Controller
@@ -171,7 +173,15 @@ public function store(Request $request)
             'products' => 'required|array|min:1',
             'products.*.product_id' => 'required|exists:products,id',
             'products.*.quantity_received' => 'required|numeric|min:0',
+            // Solo para productos que llegaron sin estar en la nota (los agrega el ticket):
+            // costo por pieza según el ticket del proveedor
+            'products.*.price_agreed' => 'nullable|numeric|min:0',
             'observations' => 'nullable|string|max:1000',
+            // Claves del ticket que el usuario vinculó a un producto: se recuerdan para el próximo ticket
+            'code_links' => 'nullable|array',
+            'code_links.*.code' => 'required|string|max:50',
+            'code_links.*.product_id' => 'required|exists:products,id',
+            'code_links.*.units_per_package' => 'required|integer|min:1|max:500',
         ]);
 
         // Rechazar product_id repetidos: si vinieran duplicados, el increment
@@ -186,15 +196,31 @@ public function store(Request $request)
         DB::beginTransaction();
         try {
             $diferencias = [];
+            $costoNoPactado = 0;
 
             foreach ($validated['products'] as $item) {
                 $detail = $note->details->firstWhere('product_id', $item['product_id']);
 
                 if (!$detail) {
-                    DB::rollBack();
-                    return response()->json([
-                        'message' => "El producto ID {$item['product_id']} no pertenece a esta nota de trato"
-                    ], 422);
+                    // Llegó en el ticket pero no estaba en la nota: se agrega como
+                    // "no pactado" (cantidad acordada 0) si trae su costo; sin costo
+                    // no se puede registrar la deuda real con el proveedor.
+                    if (!isset($item['price_agreed'])) {
+                        DB::rollBack();
+                        return response()->json([
+                            'message' => "El producto ID {$item['product_id']} no pertenece a esta nota de trato"
+                        ], 422);
+                    }
+                    $detail = SupplierNoteDetail::create([
+                        'supplier_note_id' => $note->id,
+                        'product_id' => $item['product_id'],
+                        'quantity_agreed' => 0,
+                        'price_agreed' => $item['price_agreed'],
+                        'discount' => 0,
+                        'is_gift' => false,
+                    ]);
+                    $detail->load('product');
+                    $costoNoPactado += $item['quantity_received'] * $item['price_agreed'];
                 }
 
                 // quantity_received se guarda exacto (decimal) para auditoría de la nota.
@@ -217,7 +243,15 @@ public function store(Request $request)
                 ];
             }
 
+            foreach ($validated['code_links'] ?? [] as $link) {
+                ProductSupplierCode::updateOrCreate(
+                    ['supplier_id' => $note->supplier_id, 'code' => mb_strtoupper(trim($link['code']))],
+                    ['product_id' => $link['product_id'], 'units_per_package' => $link['units_per_package']]
+                );
+            }
+
             $note->update([
+                'total_amount' => round($note->total_amount + $costoNoPactado, 2),
                 'status' => 'confirmed',
                 'confirmed_by' => $employee->id,
                 'confirmed_at' => now(),
@@ -263,143 +297,81 @@ public function store(Request $request)
 
 
     
-private function scanConClaude(string $imageData, string $mimeType): ?string
+public function scan(Request $request, $id, TicketScanner $scanner)
 {
-    $apiKey = config('services.anthropic.key');
-    $response = Http::withHeaders([
-        'x-api-key' => $apiKey,
-        'anthropic-version' => '2023-06-01',
-    ])->post("https://api.anthropic.com/v1/messages", [
-        'model' => 'claude-sonnet-4-6',
-        'max_tokens' => 1024,
-        'messages' => [
-            [
-                'role' => 'user',
-                'content' => [
-                    [
-                        'type' => 'image',
-                        'source' => [
-                            'type' => 'base64',
-                            'media_type' => $mimeType,
-                            'data' => $imageData,
-                        ]
-                    ],
-                    [
-                        'type' => 'text',
-                        'text' => 'Analiza este ticket de proveedor y extrae todos los productos. '
-                            . 'Para cada producto busca si tiene un código o clave impresa junto al nombre '
-                            . '(usualmente un número de varios dígitos que aparece antes o junto a la descripción '
-                            . 'del producto, distinto del precio). Devuelve SOLO un array JSON con los campos: '
-                            . 'nombre, codigo (o null si no detectas ninguno), cantidad, precio_unitario. '
-                            . 'Sin texto adicional, sin markdown, solo el JSON.'
-                    ]
-                ]
-            ]
-        ]
-    ]);
+    // El OCR local (Ollama) puede tardar varios minutos
+    set_time_limit(600);
 
-    Log::info('Respuesta Claude:', ['status' => $response->status(), 'body' => $response->json()]);
+    $note = SupplierNote::with('details')->findOrFail($id);
 
-    return $response->json('content.0.text');
-}
-
-private function scanConGroq(string $imageData, string $mimeType): ?string
-{
-    $apiKey = config('services.groq.key');
-
-    $response = Http::withHeaders([
-        'Authorization' => 'Bearer ' . $apiKey,
-        'Content-Type' => 'application/json',
-    ])->post('https://api.groq.com/openai/v1/chat/completions', [
-        'model' => 'qwen/qwen3.8-27b',
-        'messages' => [
-            [
-                'role' => 'user',
-                'content' => [
-                    [
-                        'type' => 'text',
-                        'text' => 'Analiza este ticket de proveedor y extrae todos los productos. '
-                            . 'Para cada producto busca si tiene un código o clave impresa junto al nombre. '
-                            . 'Devuelve SOLO un array JSON con los campos: nombre, codigo (o null), '
-                            . 'cantidad, precio_unitario. Sin texto adicional, sin markdown, solo el JSON.',
-                    ],
-                    [
-                        'type' => 'image_url',
-                        'image_url' => [
-                            'url' => "data:{$mimeType};base64,{$imageData}",
-                        ],
-                    ],
-                ],
-            ],
-        ],
-        'temperature' => 0.3,
-        'max_completion_tokens' => 2048,
-    ]);
-
-    Log::info('Respuesta Groq:', ['status' => $response->status(), 'body' => $response->json()]);
-
-    return $response->json('choices.0.message.content');
-}
-
-private function limpiarJson(?string $text): string
-{
-    $clean = preg_replace('/```json\s*/i', '', $text ?? '');
-    $clean = preg_replace('/```\s*/i', '', $clean);
-    return trim($clean);
-}
-
-public function scan(Request $request)
-{
+    // "images" son los trozos que manda el navegador ya recortados y ampliados;
+    // "image" se mantiene para clientes que suben la foto completa.
     $request->validate([
-        'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
+        'images' => 'required_without:image|array|min:1|max:8',
+        'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
+        'image' => 'required_without:images|image|mimes:jpg,jpeg,png,webp|max:10240',
     ]);
+
+    $files = $request->file('images') ?: [$request->file('image')];
+    $images = array_map(fn ($f) => [
+        'data' => base64_encode(file_get_contents($f->getRealPath())),
+        'mime' => $f->getMimeType(),
+    ], $files);
 
     try {
-        $image = $request->file('image');
-        $imageData = base64_encode(file_get_contents($image->getRealPath()));
-        $mimeType = $image->getMimeType();
-
-        // Intento 1: Claude
-        $text = $this->scanConClaude($imageData, $mimeType);
-        $clean = $this->limpiarJson($text);
-        $products = json_decode($clean, true);
-        $proveedor = 'Claude';
-
-        // Intento 2: si Claude falló o devolvió JSON inválido, usar Groq
-        if (empty($text) || json_last_error() !== JSON_ERROR_NONE) {
-            Log::warning('Claude falló o devolvió JSON inválido, usando Groq como respaldo', [
-                'texto_claude' => $text,
-                'error_json' => json_last_error_msg(),
-            ]);
-
-            $text = $this->scanConGroq($imageData, $mimeType);
-            $clean = $this->limpiarJson($text);
-            $products = json_decode($clean, true);
-            $proveedor = 'Groq';
-        }
-
-        // Si ninguno de los dos dio JSON válido, error claro en vez de datos basura
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            Log::error('Ni Claude ni Groq devolvieron JSON válido', [
-                'texto_final' => $text,
-            ]);
-
-            return response()->json([
-                'message' => 'No se pudo procesar el ticket. Intenta con una foto más clara.',
-            ], 422);
-        }
-
-        Log::info("Ticket procesado exitosamente con {$proveedor}");
-
-        return response()->json([
-            'message' => 'Productos extraídos del ticket',
-            'products' => $products
-        ], 200);
-    } catch (\Exception $e) {
-        return response()->json([
-            'message' => 'Error al procesar la imagen: ' . $e->getMessage()
-        ], 500);
+        $result = $scanner->scan($note, $images);
+    } catch (\Throwable $e) {
+        Log::error('Error al procesar ticket', ['note_id' => $note->id, 'error' => $e->getMessage()]);
+        return response()->json(['message' => 'No se pudo procesar el ticket, intenta de nuevo.'], 500);
     }
+
+    if (!$result['ok']) {
+        if (($result['motivo'] ?? null) === 'limite') {
+            return response()->json([
+                'message' => 'El servicio de lectura llegó a su límite de uso. Espera un minuto e intenta de nuevo.',
+            ], 429);
+        }
+        return response()->json([
+            'message' => 'No se pudo leer el ticket. Intenta con una foto más clara y de frente.',
+        ], 422);
+    }
+
+    return response()->json([
+        'message' => 'Ticket leído',
+        'ticket' => $result['ticket'],
+    ], 200);
+}
+
+/**
+ * Lee el ticket de ejemplo guardado en resources/demo (sin llamar al OCR).
+ * Solo existe en la demo pública.
+ */
+public function scanEjemplo($id, TicketScanner $scanner)
+{
+    abort_unless(config('app.demo'), 404);
+
+    $note = SupplierNote::with('details')->findOrFail($id);
+
+    $texto = file_get_contents(resource_path('demo/ticket_ejemplo.txt'));
+
+    try {
+        $result = $scanner->scanTexto($note, $texto, 'Ticket de ejemplo (lectura guardada de GLM-OCR)');
+    } catch (\Throwable $e) {
+        Log::error('Error al procesar ticket de ejemplo', ['note_id' => $note->id, 'error' => $e->getMessage()]);
+
+        return response()->json(['message' => 'No se pudo procesar el ticket de ejemplo, intenta de nuevo.'], 500);
+    }
+
+    if (!$result['ok']) {
+        return response()->json([
+            'message' => 'No se pudo leer el ticket. Intenta con una foto más clara y de frente.',
+        ], 422);
+    }
+
+    return response()->json([
+        'message' => 'Ticket leído',
+        'ticket' => $result['ticket'],
+    ], 200);
 }
 
 
