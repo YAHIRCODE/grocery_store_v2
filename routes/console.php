@@ -2,7 +2,6 @@
 
 use Illuminate\Foundation\Inspiring;
 use App\Models\ClientDebt;
-use App\Models\SupplierDebt;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -12,12 +11,12 @@ Artisan::command('inspire', function () {
 
 // Las deudas se crean como 'pending' y nada las pasaba a 'overdue' al llegar
 // su fecha, así que los KPIs de "Vencido" siempre daban 0.
+// Solo deudas de clientes: supplier_debts no tiene due_date ni el estado 'overdue'.
 Artisan::command('debts:mark-overdue', function () {
     $today = now()->toDateString();
     $clients = ClientDebt::where('status', 'pending')->whereDate('due_date', '<', $today)->update(['status' => 'overdue']);
-    $suppliers = SupplierDebt::where('status', 'pending')->whereDate('due_date', '<', $today)->update(['status' => 'overdue']);
-    $this->info("Deudas marcadas como vencidas: {$clients} de clientes, {$suppliers} de proveedores.");
-})->purpose('Marca como vencidas las deudas pendientes cuya fecha ya pasó');
+    $this->info("Deudas de clientes marcadas como vencidas: {$clients}.");
+})->purpose('Marca como vencidas las deudas de clientes pendientes cuya fecha ya pasó');
 
 Schedule::command('debts:mark-overdue')->dailyAt('00:05');
 

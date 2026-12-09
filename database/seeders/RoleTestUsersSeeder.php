@@ -20,6 +20,13 @@ class RoleTestUsersSeeder extends Seeder
 {
     public function run(): void
     {
+        // Contraseña conocida: nunca crear estas cuentas fuera de desarrollo o pruebas.
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command?->warn('RoleTestUsersSeeder solo corre en local o testing; no se crean cuentas de prueba.');
+
+            return;
+        }
+
         $accounts = [
             ['email' => 'admin.prueba@example.test', 'name' => 'Admin Prueba', 'role' => 'Administrador', 'payroll' => 'PRUEBA-ADM'],
             ['email' => 'almacen.prueba@example.test', 'name' => 'Almacén Prueba', 'role' => 'Almacenista', 'payroll' => 'PRUEBA-ALM'],
