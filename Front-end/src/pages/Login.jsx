@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Store, User, Lock, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
+import DemoAccounts from '../components/DemoAccounts';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -37,7 +38,7 @@ export default function Login() {
       />
 
       {/* Login Card */}
-      <main className="relative z-10 w-full max-w-[440px] px-4 md:px-0">
+      <main className="relative z-10 w-full max-w-[440px] px-4 md:px-0 py-6 flex flex-col gap-4">
         <div className="bg-surface border border-border rounded-xl p-8 shadow-2xl flex flex-col gap-6">
           {/* Header */}
           <div className="flex flex-col items-center text-center gap-2">
@@ -124,6 +125,13 @@ export default function Login() {
             </p>
           </div>
         </div>
+
+        <DemoAccounts
+          onUse={(account) => {
+            setEmail(account.email);
+            setPassword(account.password);
+          }}
+        />
       </main>
 
       {/* Atmospheric glow */}
