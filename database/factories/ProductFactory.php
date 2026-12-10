@@ -40,7 +40,9 @@ class ProductFactory extends Factory
             'category_id' => Category::factory(),
             'supplier_id' => fake()->optional(0.8)->passthrough(fn () => Supplier::factory()->create()->id),
             'name' => $product['name'],
-            'barcode' => $product['barcode'],
+            // El nombre sale de la lista, pero el código es único: dos productos del
+            // mismo test pueden tocar el mismo renglón y barcode es UNIQUE en la tabla.
+            'barcode' => fake()->unique()->ean13(),
             'description' => $product['description'],
             'stock' => fake()->numberBetween(10, 200),
             'min_stock' => fake()->numberBetween(5, 20),

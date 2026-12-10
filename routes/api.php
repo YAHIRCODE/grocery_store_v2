@@ -62,12 +62,12 @@ Route::middleware(['auth:sanctum', 'role:Almacenista,Administrador'])->group(fun
 
 
 // Empleados
-Route::middleware(['auth:sanctum', 'role:Administrador'])->group(function () {
+Route::middleware(['auth:sanctum', 'role:Administrador', 'demo.readonly'])->group(function () {
     Route::apiResource('employees', EmployeeController::class);
 });
 
 // Roles
-Route::middleware(['auth:sanctum', 'role:Administrador'])->group(function () {
+Route::middleware(['auth:sanctum', 'role:Administrador', 'demo.readonly'])->group(function () {
     Route::apiResource('roles', RoleController::class);
 });
 
@@ -75,7 +75,7 @@ Route::middleware(['auth:sanctum', 'role:Administrador'])->group(function () {
 Route::middleware(['auth:sanctum', 'role:Almacenista,Administrador,Cajero'])->group(function () {
     Route::get('products/trashed', [ProductController::class, 'trashed']);
     Route::post('products/{id}/restore', [ProductController::class, 'restore']);
-    Route::delete('products/{id}/force-delete', [ProductController::class, 'forceDelete']);
+    Route::delete('products/{id}/force-delete', [ProductController::class, 'forceDelete'])->middleware('demo.readonly');
     Route::post('products/match', [ProductController::class, 'match']);
     Route::post('product-supplier-codes', [ProductController::class, 'storeSupplierCode']);
     Route::apiResource('products', ProductController::class);
