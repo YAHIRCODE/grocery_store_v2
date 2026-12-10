@@ -62,12 +62,12 @@ Route::middleware(['auth:sanctum', 'role:Almacenista,Administrador'])->group(fun
 
 
 // Empleados
-Route::middleware(['auth:sanctum', 'role:Administrador'])->group(function () {
+Route::middleware(['auth:sanctum', 'role:Administrador', 'demo.readonly'])->group(function () {
     Route::apiResource('employees', EmployeeController::class);
 });
 
 // Roles
-Route::middleware(['auth:sanctum', 'role:Administrador'])->group(function () {
+Route::middleware(['auth:sanctum', 'role:Administrador', 'demo.readonly'])->group(function () {
     Route::apiResource('roles', RoleController::class);
 });
 

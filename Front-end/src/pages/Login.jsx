@@ -7,9 +7,9 @@ import { homeFor } from '../utils/roles';
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 const DEMO_PASSWORD = 'demo1234';
 const DEMO_ACCOUNTS = [
-  { label: 'Administrador', email: 'admin.demo@abarroteskaty.test' },
-  { label: 'Cajero', email: 'cajero.demo@abarroteskaty.test' },
-  { label: 'Almacenista', email: 'almacen.demo@abarroteskaty.test' },
+  { label: 'Administrador', email: 'admin.demo@abarroteskaty.test', can: 'Ventas, inventario, reportes, fiado y fondos' },
+  { label: 'Cajero', email: 'cajero.demo@abarroteskaty.test', can: 'Punto de venta, cobro y fiado' },
+  { label: 'Almacenista', email: 'almacen.demo@abarroteskaty.test', can: 'Inventario y notas de proveedor (OCR de tickets)' },
 ];
 
 export default function Login() {
@@ -133,25 +133,31 @@ export default function Login() {
 
           {/* Demo accounts */}
           {DEMO_MODE && (
-            <div className="border border-border rounded-lg bg-bg p-4 flex flex-col gap-3">
+            <section aria-labelledby="demo-title" className="border border-border rounded-lg bg-bg p-4 flex flex-col gap-3">
               <div>
-                <h3 className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Cuentas de demostración</h3>
-                <p className="text-sm text-text-secondary mt-1">Elige un rol para entrar. Los datos se reinician cada noche.</p>
+                <h3 id="demo-title" className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Demo: entra con un clic</h3>
+                <p className="text-sm text-text-secondary mt-1">
+                  Datos ficticios de prueba que se reinician cada noche. Cada rol ve solo sus módulos.
+                </p>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="flex flex-col gap-2">
                 {DEMO_ACCOUNTS.map((account) => (
                   <button
                     key={account.email}
                     type="button"
                     onClick={() => handleDemoLogin(account)}
                     disabled={loading}
-                    className="py-2 px-2 border border-border rounded text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-primary hover:border-accent hover:text-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors disabled:opacity-50"
+                    className="w-full text-left py-2.5 px-3 border border-border rounded-lg flex items-center justify-between gap-3 hover:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors disabled:opacity-50 group"
                   >
-                    {account.label}
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-text-primary group-hover:text-accent">Probar como {account.label}</span>
+                      <span className="block text-[12px] leading-[16px] text-text-secondary">{account.can}</span>
+                    </span>
+                    <ArrowRight size={16} className="shrink-0 text-text-secondary group-hover:text-accent" aria-hidden="true" />
                   </button>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {/* Footer */}
