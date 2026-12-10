@@ -54,6 +54,14 @@ return [
 
     'demo' => (bool) env('DEMO_MODE', false),
 
+    // Cuentas públicas de demostración (correos separados por coma). Sus
+    // botones aparecen en el login y no pueden gestionar empleados, roles
+    // ni contraseñas, aunque el servidor no esté en modo demo.
+    'demo_accounts' => array_values(array_filter(array_map(
+        fn ($correo) => strtolower(trim($correo)),
+        explode(',', (string) env('DEMO_ACCOUNTS', ''))
+    ))),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL

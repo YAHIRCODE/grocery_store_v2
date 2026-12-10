@@ -31,4 +31,16 @@ class DemoModeTest extends TestCase
         $this->postJson('/api/roles', ['name' => 'Supervisor', 'description' => 'Rol de prueba'], $this->authHeaders())
             ->assertSuccessful();
     }
+
+    public function test_demo_account_cannot_manage_employees_outside_demo_mode(): void
+    {
+        config(['app.demo' => false, 'app.demo_accounts' => ['admin@test.com']]);
+        $this->loginAsAdmin();
+
+        $this->postJson('/api/roles', ['name' => 'Intruso', 'description' => 'x'], $this->authHeaders())
+            ->assertStatus(403);
+        $this->putJson('/api/employees/1', ['first_name' => 'X'], $this->authHeaders())
+            ->assertStatus(403);
+        $this->getJson('/api/employees', $this->authHeaders())->assertStatus(200);
+    }
 }

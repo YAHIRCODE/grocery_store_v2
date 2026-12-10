@@ -5,12 +5,19 @@ import { useAuth } from '../context/useAuth';
 import { homeFor } from '../utils/roles';
 
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
-const DEMO_PASSWORD = 'demo1234';
+// Cuentas públicas de demostración. Se definen al compilar:
+// VITE_DEMO_ACCOUNTS = correos de administrador, cajero y almacenista (en ese
+// orden, separados por coma) y VITE_DEMO_PASSWORD = su contraseña.
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD || 'demo1234';
+const DEMO_EMAILS = (import.meta.env.VITE_DEMO_ACCOUNTS
+  || 'admin.demo@abarroteskaty.test,cajero.demo@abarroteskaty.test,almacen.demo@abarroteskaty.test')
+  .split(',')
+  .map((correo) => correo.trim());
 const DEMO_ACCOUNTS = [
-  { label: 'Administrador', email: 'admin.demo@abarroteskaty.test', can: 'Ventas, inventario, reportes, fiado y fondos' },
-  { label: 'Cajero', email: 'cajero.demo@abarroteskaty.test', can: 'Punto de venta, cobro y fiado' },
-  { label: 'Almacenista', email: 'almacen.demo@abarroteskaty.test', can: 'Inventario y notas de proveedor (OCR de tickets)' },
-];
+  { label: 'Administrador', email: DEMO_EMAILS[0], can: 'Ventas, inventario, reportes, fiado y fondos' },
+  { label: 'Cajero', email: DEMO_EMAILS[1], can: 'Punto de venta, cobro y fiado' },
+  { label: 'Almacenista', email: DEMO_EMAILS[2], can: 'Inventario y notas de proveedor (OCR de tickets)' },
+].filter((account) => account.email);
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -137,7 +144,7 @@ export default function Login() {
               <div>
                 <h3 id="demo-title" className="text-[12px] leading-[16px] tracking-widest uppercase font-bold text-text-secondary">Demo: entra con un clic</h3>
                 <p className="text-sm text-text-secondary mt-1">
-                  Datos ficticios de prueba que se reinician cada noche. Cada rol ve solo sus módulos.
+                  Cuentas y datos de prueba. Cada rol ve solo sus módulos; la gestión de empleados y contraseñas está desactivada.
                 </p>
               </div>
               <div className="flex flex-col gap-2">
