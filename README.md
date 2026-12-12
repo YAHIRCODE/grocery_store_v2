@@ -1,122 +1,125 @@
-# Grocery Store v2 — Sistema Integral POS, Inventario y OCR (Web + Móvil)
+# Grocery Store v2 — Sistema Integral POS, Inventario y OCR (Abarrotes Katy)
 
 ![Laravel 13](https://img.shields.io/badge/Laravel-13.x-FF2D20?logo=laravel&logoColor=white)
-![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
+![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19.x-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Android-7F52FF?logo=kotlin&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.x-4479A1?logo=mysql&logoColor=white)
 
-Rediseño integral de un sistema de gestión para una **tienda de abarrotes real**, compuesto por una **API REST en Laravel 13**, un **frontend SPA en React 19** y una **aplicación móvil nativa en Kotlin**.
+Rediseño integral de un sistema de gestión para una **tienda de abarrotes real (Abarrotes Katy)**, compuesto por una **API REST en Laravel 13**, un **frontend SPA en React 19** y una **aplicación móvil nativa en Kotlin**.
 
 Esta versión (`v2`) parte de una **auditoría técnica propia** y del trabajo directo con el dueño, cajeros y almacenistas del negocio para corregir **fallas reales de integridad de datos, pérdidas operativas y vulnerabilidades de seguridad** heredadas de la primera versión (`v1`).
 
 ---
 
-## Tabla de Contenidos
+## Documentación Visual Completa (`docs/diagramas/`)
 
-1. [Problemática Real y Auditoría Técnica (v1 → v2)](#1-problemática-real-y-auditoría-técnica-v1--v2)
-2. [Arquitectura del Sistema (Modelo C4)](#2-arquitectura-del-sistema-modelo-c4)
-3. [Flujos Principales (Diagramas de Secuencia UML)](#3-flujos-principales-diagramas-de-secuencia-uml)
-4. [Modelo de Base de Datos (ERD)](#4-modelo-de-base-de-datos-erd)
-5. [Control de Acceso por Roles (RBAC)](#5-control-de-acceso-por-roles-rbac)
-6. [Stack Tecnológico](#6-stack-tecnológico)
-7. [Instalación, Pruebas y Despliegue](#7-instalación-pruebas-y-despliegue)
+Además del resumen arquitectónico de esta portada, el repositorio incluye las **8 vistas formales de ingeniería de software** en Mermaid listas para visualizarse en GitHub:
+
+| # | Documento | Contenido | Vista |
+| :--- | :--- | :--- | :--- |
+| **01** | [`01-c4-arquitectura.md`](./docs/diagramas/01-c4-arquitectura.md) | Contexto, Contenedores (Web + Kotlin + API), Componentes (`TicketScanner`, `DemoReadOnly`, `Mailables`) y Despliegue en Railway | **Modelo C4 (Niveles 1–4)** |
+| **02** | [`02-casos-de-uso.md`](./docs/diagramas/02-casos-de-uso.md) | Matriz RBAC y diagramas de casos de uso para Administrador, Cajero, Almacenista y Tareas Automáticas | **UML Casos de Uso** |
+| **03** | [`03-clases.md`](./docs/diagramas/03-clases.md) | Las 18 entidades Eloquent (`SoftDeletes`) y capa de controladores, middlewares y servicios OCR | **UML Clases** |
+| **04** | [`04-secuencia.md`](./docs/diagramas/04-secuencia.md) | 8 secuencias transaccionales: Login, Venta, Fiado (`lockForUpdate`), Abonos, Cancelar/Revertir, OCR, Fondo y Corte | **UML Secuencia** |
+| **05** | [`05-actividades.md`](./docs/diagramas/05-actividades.md) | Flujos operativos de caja, arqueo de turno, recepción con OCR, cobranza y mermas | **UML Actividades** |
+| **06** | [`06-estados.md`](./docs/diagramas/06-estados.md) | Máquinas de estado de ventas, notas de proveedor, deudas, turnos, `SoftDeletes` y fondo | **UML Estados** |
+| **07** | [`07-modelo-entidad-relacion.md`](./docs/diagramas/07-modelo-entidad-relacion.md) | Esquema MySQL completo con columnas, tipos y llaves `PK`/`FK`/`UK` + vistas enfocadas | **ERD Completo** |
+| **08** | [`08-flujo-de-datos.md`](./docs/diagramas/08-flujo-de-datos.md) | Diagramas de flujo de datos de contexto y de procesos/almacenes | **DFD (Niveles 0 y 1)** |
 
 ---
 
 ## 1. Problemática Real y Auditoría Técnica (v1 → v2)
 
-El negocio presentaba fugas de efectivo, descuadres de inventario, pérdida de control en ventas a crédito (*fiado*) y captura manual lenta al recibir proveedores. Además, la revisión técnica de la `v1` reveló brechas de seguridad y consistencia que fueron rediseñadas desde cero en software:
+El negocio presentaba fugas de efectivo, descuadres de inventario, pérdida de control en ventas a crédito (*fiado*) y captura manual lenta al recibir proveedores. Además, la revisión técnica de la `v1` reveló brechas de seguridad y consistencia que fueron rediseñadas en software:
 
-| Problemática / Falla Heredada (v1) | Solución de Ingeniería en Software (v2) | Módulos / Endpoints Clave |
+| Problemática / Falla Heredada (v1) | Solución de Ingeniería en Software (v2) | Módulos / Clases Clave |
 | :--- | :--- | :--- |
-| **Fugas de efectivo y errores en cortes de caja** | Apertura/cierre obligatorio de caja (`CashRegister`), soporte de pagos mixtos (efectivo, tarjeta con referencia, transferencia, fiado), agrupación por ticket (`sale_group_id`) y corte en zona horaria `America/Mexico_City`. | `CashRegisterController`, `SaleController` |
-| **Olvidos y sobreendeudamiento en ventas a fiado** | Historial formal de préstamos y abonos (`ClientDebt`), validación automática de **límite de crédito** y bloqueo por **deudas vencidas** antes de autorizar una venta a crédito. | `ClientDebtController` (`/api/client-debts/{id}/pay`) |
-| **Descuadres de stock por presentaciones y mermas** | Conversión por unidades de venta y paquetes (`ProductSaleUnit`, `units_per_package` en `ProductSupplierCode`), registro auditado de ajustes/mermas y alertas de stock bajo. | `ProductController`, `InventoryAdjustmentController` |
-| **Captura manual lenta de notas de proveedores** | Captura fotográfica desde Web o App Móvil (**Kotlin**) procesada por un **pipeline OCR en cascada** (`Ollama glm-ocr` → `Claude` → `FreeOCR` → `Groq`), vista comparativa lado a lado (ticket vs. entrega) y liquidación con fondo disponible (`ProviderFund`). | `SupplierNoteController` (`scan`, `confirm`, `pay`), `ProviderFundController` |
-| **Brechas de seguridad y autenticación débil en v1** | **Laravel Sanctum** (sesiones SPA y tokens Bearer para móvil), middleware RBAC estricto por rol, **Google 2FA**, cabeceras HTTP seguras (`bepsvpt/secure-headers`), `throttle` contra fuerza bruta, restricción de `trustProxies` y credenciales parametrizadas (`CUENTAS_PASSWORD`). | `AuthController` (`/api/login`, `/api/me`, `/api/logout`) |
-| **Falta de visibilidad financiera** | Dashboard con métricas operativas, ganancias/utilidades por periodo y exportación directa de reportes ejecutivos en **PDF y CSV**. | `DashboardController`, `ReportController` |
+| **Fugas de efectivo y errores en cortes de caja** | Turno obligatorio por empleado (`CashRegister`), pagos mixtos (efectivo, tarjeta con referencia, transferencia, fiado), agrupación por ticket (`sale_group_id`), arqueo esperado vs. real y zona horaria `America/Mexico_City`. | `CashRegisterController`, `SaleController` |
+| **Olvidos y sobreendeudamiento en ventas a fiado** | Bloqueo pesimista (`lockForUpdate`) del cliente en transacción para validar `credit_limit` menos deudas `pending`/`overdue`, historial de abonos y ajuste automático al cancelar/revertir. | `SaleController`, `ClientDebtController` |
+| **Descuadres de stock por presentaciones y mermas** | Equivalencias por paquete o peso (`ProductSaleUnit`, `units_per_package` en `ProductSupplierCode`), papelera con `SoftDeletes`, ajustes/mermas auditadas y alertas de `min_stock`. | `ProductController`, `InventoryAdjustmentController` |
+| **Captura manual lenta de notas de proveedores** | Escaneo con `TicketScanner` en cascada (`Ollama glm-ocr` → `Claude` → `FreeOCR` → `Groq`) + `TicketTextParser`, vista comparativa lado a lado (`TicketReview.jsx`), avisos por correo (`SupplierNoteCreated` / `SupplierNoteConfirmed`) y fondo revolvente con límite de extracción (`ProviderFund`). | `SupplierNoteController`, `TicketScanner`, `ProviderFundController` |
+| **Brechas de seguridad y protección de entorno Demo** | **Laravel Sanctum** (SPA + tokens Bearer para Kotlin), RBAC por rol, **Google 2FA**, `bepsvpt/secure-headers`, `throttle` en login/OCR, `trustProxies` restringido, `CUENTAS_PASSWORD` y modo **`DemoReadOnly`** con reinicio nocturno (`demo:reset` 04:00). | `AuthController`, `RoleMiddleware`, `DemoReadOnly` |
+| **Falta de visibilidad financiera** | Dashboard con métricas e indicadores por periodo y exportación ejecutiva en **PDF y CSV**. | `DashboardController`, `ReportController` |
 
 ---
 
-## 2. Arquitectura del Sistema (Modelo C4)
-
-Tanto el cliente Web (**React 19** en Vercel) como la aplicación móvil (**Kotlin** en Android) consumen la misma API centralizada en **Laravel 13** desplegada con Docker en **Railway**, conectada a **MySQL** y al motor **OCR multicapa** con tolerancia a fallos.
+## 2. Arquitectura General del Sistema (Resumen C4)
 
 ```mermaid
 flowchart TB
     subgraph Roles["Actores del Negocio"]
-        R1["Administrador"]
+        R1["Administrador / Dueño"]
         R2["Cajero"]
         R3["Almacenista"]
     end
 
     subgraph Clients["Clientes (Web + Móvil Nativo)"]
-        FE["App Web SPA (React 19 + Vite 8 + Tailwind v4)"]
+        FE["Front-end SPA (React 19 + Vite 8 + Tailwind v4)"]
         MOB["App Móvil Android (Kotlin - POS, Cámara OCR e Inventario)"]
     end
 
-    subgraph Cloud["Backend y Persistencia (Docker / Railway)"]
-        BE["Laravel 13 API REST (Sanctum + RBAC + Google 2FA + SecureHeaders)"]
+    subgraph Backend["Backend y Persistencia (Docker Multi-Stage / Railway)"]
+        BE["Laravel 13 API REST (Sanctum + RBAC + Google 2FA + DemoReadOnly)"]
+        SCH["Scheduler (demo:reset 04:00 y tareas programadas)"]
         DB[("MySQL (grocery_store_2)")]
     end
 
-    subgraph OCR["Pipeline OCR de Tickets con Fallback"]
-        O1["1. Ollama Local (glm-ocr)"]
-        O2["2. Anthropic Claude API"]
-        O3["3. FreeOCR API"]
-        O4["4. Groq API"]
+    subgraph Externos["Servicios Externos"]
+        OCR["TicketScanner OCR (1. Ollama -> 2. Claude -> 3. FreeOCR -> 4. Groq)"]
+        SMTP["Servidor SMTP (SupplierNoteCreated / Confirmed)"]
     end
 
-    R1 & R2 & R3 -->|HTTPS| FE
-    R2 & R3 -->|HTTPS + Cámara| MOB
-    FE -->|Axios + Sanctum| BE
-    MOB -->|REST JSON / Multipart + Bearer Token| BE
-    BE -->|Eloquent ORM| DB
-    BE -->|Escaneo de ticket| O1
-    O1 -.->|Fallback| O2
-    O2 -.->|Fallback| O3
-    O3 -.->|Fallback| O4
+    R1 & R2 & R3 -->|"HTTPS"| FE
+    R2 & R3 -->|"HTTPS + Cámara"| MOB
+    FE -->|"Axios + Sanctum"| BE
+    MOB -->|"REST JSON / Multipart + Bearer Token"| BE
+    BE -->|"Eloquent ORM + lockForUpdate"| DB
+    SCH -->|"Mantenimiento nocturno"| DB
+    BE -->|"Transcripción de ticket"| OCR
+    BE -->|"Avisos por correo"| SMTP
 ```
 
 ---
 
-## 3. Flujos Principales (Diagramas de Secuencia UML)
+## 3. Flujos Principales (Resumen Secuencia UML)
 
-### 3.1 Recepción de Mercancía y Lectura OCR de Tickets de Proveedor
-
-Elimina errores de captura manual permitiendo revisar lado a lado lo detectado en el ticket frente a la mercancía física entregada antes de afectar el inventario o el fondo de proveedores.
+### 3.1 Recepción de Mercancía, `TicketScanner` OCR y Notificaciones
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor A as Almacenista / Admin
+    actor CA as Cajero / Admin
+    actor AL as Almacenista
     participant C as App Kotlin / Web React
     participant API as SupplierNoteController
-    participant OCR as Pipeline OCR (Ollama/Claude/FreeOCR/Groq)
+    participant SC as TicketScanner + TicketTextParser
     participant DB as MySQL
+    participant ML as Correo SMTP
 
-    A->>C: Crea nota de proveedor y captura foto del ticket
-    C->>API: POST /api/supplier-notes
-    API-->>C: Nota creada (estado pendiente)
+    CA->>API: POST /api/supplier-notes (productos y precios pactados)
+    API->>DB: Crea SupplierNote (pending)
+    API->>ML: Envía SupplierNoteCreated a almacenistas
+
+    AL->>C: Toma foto del ticket al recibir al proveedor
     C->>API: POST /api/supplier-notes/{id}/scan (throttle 6/min)
-    API->>OCR: Extrae partidas, códigos, cantidades y costos
-    OCR-->>API: Datos estructurados del ticket
-    API->>DB: Cruza códigos con ProductSupplierCode y Product
-    DB-->>API: Coincidencias y factor units_per_package
-    API-->>C: Vista comparativa editable (ticket original vs entrega)
-    A->>C: Valida cantidades recibidas y confirma recepción
+    API->>SC: Transcribe con Ollama/Claude/FreeOCR/Groq y parsea renglones
+    SC-->>API: Partidas detectadas, códigos y diferencias
+    API-->>C: Comparativa editable lado a lado (ticket vs entrega)
+
+    AL->>C: Confirma cantidades reales y claves de proveedor
     C->>API: PUT /api/supplier-notes/{id}/confirm
-    API->>DB: Guarda SupplierNoteDetail e incrementa stock en Product
-    opt Pago inmediato con fondo o registro de deuda
-        C->>API: PUT /api/supplier-notes/{id}/pay
-        API->>DB: Descuenta de ProviderFund o actualiza SupplierDebt
+    API->>DB: Transacción: guarda detalle, ProductSupplierCode y suma stock
+    API->>ML: Envía SupplierNoteConfirmed a administradores
+
+    opt Liquidación de nota
+        CA->>API: PUT /api/supplier-notes/{id}/pay
+        API->>DB: Marca nota como paid (paid_by, paid_at)
     end
-    API-->>C: Inventario y finanzas actualizados
 ```
 
-### 3.2 Venta en Punto de Venta (POS), Caja Activa y Fiado con Límite de Crédito
+### 3.2 Venta POS, Turno Activo y Fiado Concurrency-Safe
 
 ```mermaid
 sequenceDiagram
@@ -126,50 +129,58 @@ sequenceDiagram
     participant API as SaleController
     participant DB as MySQL
 
-    CJ->>POS: Verifica apertura de turno en caja
+    CJ->>POS: Verifica turno abierto en caja
     POS->>API: GET /api/cash-registers/active
-    API-->>POS: Caja activa confirmada
-    CJ->>POS: Agrega productos (pieza o paquete) y selecciona método de pago
-    POS->>API: POST /api/sales (Bearer Token)
-    API->>DB: Valida stock disponible y equivalencia en ProductSaleUnit
-    alt Venta a crédito (Fiado) o Pago Mixto
-        API->>DB: Verifica límite de crédito y ausencia de deudas vencidas del cliente
-        API->>DB: Registra cargo en ClientDebt
+    API-->>POS: CashRegister activo del Employee
+    CJ->>POS: Escanea productos (pieza/peso/paquete) y elige método de pago
+    POS->>API: POST /api/sales
+    API->>DB: BEGIN + valida stock y equivalencia ProductSaleUnit
+    alt Venta a crédito (Fiado)
+        API->>DB: lockForUpdate en Client y suma deudas pending/overdue
+        API->>API: Verifica total <= (credit_limit - adeudo)
     end
-    API->>DB: Persiste partidas agrupadas por sale_group_id y descuenta stock
-    DB-->>API: Transacción confirmada
-    API-->>POS: 201 Created + Resumen de ticket
+    API->>DB: Guarda partidas con mismo sale_group_id, descuenta stock y COMMIT
+    API-->>POS: 201 Created + Ticket
+    opt Si fue crédito
+        POS->>API: POST /api/client-debts (vinculado a sale_group_id)
+        API->>DB: Crea ClientDebt (pending)
+    end
 ```
 
 ---
 
-## 4. Modelo de Base de Datos (ERD)
+## 4. Modelo Entidad-Relación Resumido (ERD)
+
+> Para consultar todas las columnas, tipos de datos y llaves `PK`/`FK`/`UK`, revisa [`docs/diagramas/07-modelo-entidad-relacion.md`](./docs/diagramas/07-modelo-entidad-relacion.md).
 
 ```mermaid
 erDiagram
-    ROLE ||--o{ USER : asigna
-    USER ||--o| EMPLOYEE : vincula
-    USER ||--o{ CASH_REGISTER : abre_cierra
-    USER ||--o{ SALE : registra
-    CLIENT ||--o{ SALE : compra
-    CLIENT ||--o{ CLIENT_DEBT : adeuda
-    CATEGORY ||--o{ PRODUCT : clasifica
-    PRODUCT ||--o{ PRODUCT_SALE_UNIT : define_presentaciones
-    PRODUCT ||--o{ PRODUCT_SUPPLIER_CODE : mapea_codigo_proveedor
-    PRODUCT ||--o{ INVENTORY_ADJUSTMENT : ajusta_merma
-    SUPPLIER ||--o{ SUPPLIER_NOTE : emite
-    SUPPLIER ||--o{ SUPPLIER_DEBT : genera_deuda
-    SUPPLIER ||--o{ PROVIDER_FUND : asocia_fondo
-    PROVIDER_FUND ||--o{ PROVIDER_FUND_MOVEMENT : registra_movimientos
-    SUPPLIER_NOTE ||--o{ SUPPLIER_NOTE_DETAIL : detalla_partidas
-    PRODUCT ||--o{ SUPPLIER_NOTE_DETAIL : ingresa_stock
+    ROLES ||--o{ USERS : asigna
+    USERS ||--o| EMPLOYEES : perfil_operativo
+    EMPLOYEES ||--o{ CASH_REGISTERS : abre_cierra
+    CASH_REGISTERS ||--o{ SALES : agrupa_turno
+    EMPLOYEES ||--o{ SALES : registra
+    CLIENTS ||--o{ SALES : compra
+    CLIENTS ||--o{ CLIENT_DEBTS : adeuda
+    CATEGORIES ||--o{ PRODUCTS : clasifica
+    SUPPLIERS ||--o{ PRODUCTS : surte
+    PRODUCTS ||--o{ PRODUCT_SALE_UNITS : presentaciones
+    PRODUCTS ||--o{ PRODUCT_SUPPLIER_CODES : claves_ocr
+    SUPPLIERS ||--o{ PRODUCT_SUPPLIER_CODES : codifica
+    PRODUCTS ||--o{ INVENTORY_ADJUSTMENTS : ajusta_merma
+    PRODUCTS ||--o{ SALES : vendido
+    SUPPLIERS ||--o{ SUPPLIER_NOTES : emite
+    EMPLOYEES ||--o{ SUPPLIER_NOTES : crea_confirma_paga
+    SUPPLIER_NOTES ||--o{ SUPPLIER_NOTE_DETAILS : detalla
+    PRODUCTS ||--o{ SUPPLIER_NOTE_DETAILS : ingresa_stock
+    SUPPLIERS ||--o{ SUPPLIER_DEBTS : genera_deuda
+    PROVIDER_FUNDS ||--o{ PROVIDER_FUND_MOVEMENTS : movimientos
+    EMPLOYEES ||--o{ PROVIDER_FUND_MOVEMENTS : extrae_deposita
 ```
 
 ---
 
 ## 5. Control de Acceso por Roles (RBAC)
-
-Cada grupo de rutas en `routes/api.php` está protegido con `auth:sanctum` y validación estricta de rol (`role:...`):
 
 | Módulo / Operación | Administrador | Cajero | Almacenista |
 | :--- | :---: | :---: | :---: |
@@ -180,7 +191,7 @@ Cada grupo de rutas en `routes/api.php` está protegido con `auth:sanctum` y val
 | **Catálogo de productos y códigos (`products`)** | ✅ | ✅ | ✅ |
 | **Categorías y ajustes/mermas (`categories`, `inventory-adjustments`)** | ✅ | ❌ | ✅ |
 | **Notas de proveedor y escaneo OCR (`supplier-notes`, `scan`)** | ✅ | ✅ | ✅ |
-| **Fondos para pago a proveedor (`provider-funds`)** | ✅ | ❌ | ✅ |
+| **Fondo revolvente de proveedores (`provider-funds`, `extract`)** | ✅ | ❌ | ✅ |
 | **Consulta de proveedores (`GET suppliers`)** | ✅ | ❌ | ✅ |
 | **Alta/edición de proveedores y sus deudas (`supplier-debts`)** | ✅ | ❌ | ❌ |
 | **Empleados, roles, Dashboard y exportación PDF/CSV** | ✅ | ❌ | ❌ |
@@ -189,24 +200,19 @@ Cada grupo de rutas en `routes/api.php` está protegido con `auth:sanctum` y val
 
 ## 6. Stack Tecnológico
 
-* **Backend / API:** PHP 8.3, Laravel 13, Laravel Sanctum 4, `pragmarx/google2fa-laravel`, `bepsvpt/secure-headers`.
+* **Backend / API:** PHP 8.3+, Laravel 13, Laravel Sanctum 4, `pragmarx/google2fa-laravel`, `bepsvpt/secure-headers`.
 * **Frontend Web (`Front-end/`):** React 19, Vite 8, Tailwind CSS v4, React Router DOM 7, Axios, Lucide React.
-* **Aplicación Móvil:** Kotlin (Android nativo consumiendo la API vía tokens Bearer de Sanctum).
-* **Base de Datos:** MySQL (`grocery_store_2`), con soporte de SQLite en memoria/archivo para pruebas automatizadas.
-* **Pipeline OCR:** Integración jerárquica con fallback automático: `Ollama (glm-ocr)` → `Anthropic Claude` → `FreeOCR` → `Groq`.
+* **Aplicación Móvil:** Kotlin (Android nativo consumiendo `/api` vía tokens Bearer de Sanctum; ver [`API-APP-MOVIL.md`](./API-APP-MOVIL.md)).
+* **Base de Datos:** MySQL (`grocery_store_2`), con soporte de SQLite para pruebas automatizadas.
+* **Pipeline OCR:** `TicketScanner` + `TicketTextParser` con fallback automático: `Ollama (glm-ocr)` → `Anthropic Claude` → `FreeOCR` → `Groq`.
 * **Testing y Calidad:** PHPUnit 12 (backend), Vitest 5 + Testing Library (frontend), Laravel Pint, ESLint y GitHub Actions CI.
-* **Infraestructura y Gestión:** Docker (`Dockerfile`), Railway (`railway.json`, healthcheck `/up`), Vercel (SPA) y gestión bajo **PMBOK + Jira (`Grocery_Store_2`)**.
+* **Infraestructura:** Docker multi-stage (`Dockerfile`), Railway (`railway.json`, healthcheck `/up`, `DemoReadOnly` + `demo:reset`), Vercel (`Front-end/vercel.json`).
 
 ---
 
 ## 7. Instalación, Pruebas y Despliegue
 
-### Requisitos previos
-* PHP >= 8.3 y Composer
-* Node.js >= 20 (recomendado Node 24) y npm
-* MySQL 8.x (o SQLite para desarrollo rápido)
-
-### 1. Configurar Backend (Laravel)
+### 1. Backend (Laravel)
 
 ```bash
 composer install
@@ -214,13 +220,12 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Configura tu base de datos en `.env` y al menos un proveedor para el lector OCR de tickets (basta con uno del orden de prioridad):
+Configura MySQL y al menos un motor OCR en `.env`:
 
 ```env
 DB_CONNECTION=mysql
 DB_DATABASE=grocery_store_2
 
-# Opcional para sembrar cuentas por rol de forma segura
 CUENTAS_PASSWORD=tu_password_seguro
 
 # Pipeline OCR (orden: Ollama -> Claude -> FreeOCR -> Groq)
@@ -231,14 +236,14 @@ FREEOCR_API_KEY=
 GROQ_API_KEY=
 ```
 
-Ejecuta migraciones e inicia el servidor:
+Migra e inicia el servidor:
 
 ```bash
 php artisan migrate --seed
 php artisan serve
 ```
 
-### 2. Configurar Frontend Web (`Front-end/`)
+### 2. Frontend Web (`Front-end/`)
 
 ```bash
 cd Front-end
@@ -247,15 +252,14 @@ npm install
 npm run dev
 ```
 
-### 3. Ejecutar Pruebas Automatizadas
+### 3. Pruebas Automatizadas y Producción
 
 ```bash
-# Pruebas de backend (integridad, límite de crédito, autenticación y rutas)
+# Backend (crédito, paquetes, deudas vencidas, modo demo y autenticación)
 php artisan test
 
-# Pruebas de frontend
+# Frontend
 cd Front-end && npm test
 ```
 
-### 4. Despliegue en Producción
-El repositorio incluye `Dockerfile`, configuración en `docker/` y `railway.json` con healthcheck en `/up`. Consulta la guía detallada en [`DEPLOY-RAILWAY.md`](./DEPLOY-RAILWAY.md).
+Para despliegue en contenedor y configuración de la demo pública consulta [`DEPLOY-RAILWAY.md`](./DEPLOY-RAILWAY.md).
